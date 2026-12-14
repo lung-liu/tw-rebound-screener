@@ -326,7 +326,7 @@ def main():
     else:
         out = pd.DataFrame(columns=columns)
 
-    out = out[columns]
+    out = out.reindex(columns=columns)
 
     market_ok = market_is_ok()
     out["大盤站上5日線"] = market_ok
