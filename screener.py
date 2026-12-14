@@ -21,7 +21,7 @@ def get_stock_list():
     r.raise_for_status()
     data = r.json().get("data", [])
     df = pd.DataFrame(data)
-
+    df["market"] = df["type"]
     df = df[df["stock_id"].astype(str).str.fullmatch(r"\d{4}")]
     df = df[df["type"].astype(str).str.contains("股票", na=False)]
     df = df.drop_duplicates("stock_id")
