@@ -23,14 +23,14 @@ def get_stock_list():
     df = pd.DataFrame(data)
     df["market"] = df["type"]
     df = df[df["stock_id"].astype(str).str.fullmatch(r"\d{4}")]
-    df = df[df["type"].astype(str).str.contains("股票", na=False)]
+        df = df[df["type"].isin(["twse", "tpex"])]
     df = df.drop_duplicates("stock_id")
     return df[["stock_id", "stock_name", "market"]]
 
 
 def to_yf_symbol(row):
     market = str(row["market"])
-    suffix = ".TW" if "上市" in market else ".TWO"
+        suffix = ".TW" if market == "twse" else ".TWO"
     return f"{row['stock_id']}{suffix}"
 
 
