@@ -210,10 +210,7 @@ def main():
     if market_ok is False:
         print("警告：大盤未站上5日線，反彈策略建議降低部位。")
 
-
-if __name__ == "__main__":
-    main()
-  def download_batch(symbols):
+def download_batch(symbols):
     """批次下載日線資料，回傳 {symbol: DataFrame}"""
     result = {}
 
@@ -348,4 +345,4 @@ def main():
 
 if __name__ == "__main__":
     main()
- 
+
