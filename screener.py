@@ -1,348 +1,167 @@
-import os
-from datetime import datetime
-
+import os, json, time
+from datetime import datetime, timezone, timedelta
 import numpy as np
 import pandas as pd
 import requests
 import yfinance as yf
 
-OUT_DIR = "output"
-os.makedirs(OUT_DIR, exist_ok=True)
-
-MIN_TURNOVER = 50_000_000   # 20日均成交金額 5,000 萬
-TOP_N = 15
-
-
-def get_stock_list():
-    """從 FinMind 取得台股股票清單"""
-    url = "https://api.finmindtrade.com/api/v4/data"
-    params = {"dataset": "TaiwanStockInfo"}
-    r = requests.get(url, params=params, timeout=60)
-    r.raise_for_status()
-    data = r.json().get("data", [])
-    df = pd.DataFrame(data)
-    df["market"] = df["type"]
-    df = df[df["stock_id"].astype(str).str.fullmatch(r"\d{4}")]
-    df = df[df["type"].isin(["twse", "tpex"])]
-    df = df.drop_duplicates("stock_id")
-    return df[["stock_id", "stock_name", "market"]]
+OUT="output"
+os.makedirs(OUT, exist_ok=True)
+TWSE="https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
+TPEX="https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
+MIN_TURNOVER=50_000_000
+BATCH=25
+TOP_N=30
+S=requests.Session()
+S.headers.update({"User-Agent":"Mozilla/5.0"})
 
 
-def to_yf_symbol(row):
-    market = str(row["market"])
-    suffix = ".TW" if market == "twse" else ".TWO"
-    return f"{row['stock_id']}{suffix}"
-
-
-def add_indicators(df):
-    df = df.copy()
-    close = df["Close"]
-    volume = df["Volume"]
-
-    for n in [5, 10, 20, 60]:
-        df[f"MA{n}"] = close.rolling(n).mean()
-
-    delta = close.diff()
-    gain = delta.clip(lower=0).rolling(6).mean()
-    loss = (-delta.clip(upper=0)).rolling(6).mean()
-    rs = gain / loss.replace(0, np.nan)
-    df["RSI6"] = 100 - 100 / (1 + rs)
-
-    df["BIAS20"] = (close - df["MA20"]) / df["MA20"] * 100
-    df["VOL_RATIO"] = volume / volume.rolling(5).mean()
-    df["RET3"] = close.pct_change(3) * 100
-
-    low20 = df["Low"].rolling(20).min()
-    high20 = df["High"].rolling(20).max()
-    df["LOW_POS20"] = (close - low20) / (high20 - low20) * 100
-
-    df["TURNOVER"] = close * volume
-    df["AVG_TURNOVER20"] = df["TURNOVER"].rolling(20).mean()
-
+def official_universe():
+    rows=[]; errors=[]
+    for market,url,code_key,name_key in [
+        ("twse",TWSE,"Code","Name"),
+        ("tpex",TPEX,"SecuritiesCompanyCode","CompanyName")
+    ]:
+        try:
+            r=S.get(url,timeout=35); r.raise_for_status()
+            data=r.json()
+            if not isinstance(data,list): raise ValueError("response is not a JSON list")
+            for x in data:
+                code=str(x.get(code_key,"")).strip()
+                name=str(x.get(name_key,"")).strip()
+                if code.isdigit() and 4 <= len(code) <= 6 and name:
+                    rows.append({"code":code,"name":name,"market":market,
+                                 "symbol":code+(".TW" if market=="twse" else ".TWO")})
+        except Exception as e: errors.append(f"{market}: {e}")
+    df=pd.DataFrame(rows).drop_duplicates("code")
+    if df.empty: raise RuntimeError("TWSE/TPEx official feeds both failed: "+"; ".join(errors))
+    print(f"官方行情清單取得 {len(df)} 檔；上市/上櫃分別 {sum(df.market=='twse')}/{sum(df.market=='tpex')}")
+    for e in errors: print("來源警告:",e)
     return df
 
 
-def screen_one(df):
-    df = add_indicators(df)
+def frame_for(data,symbol):
+    if data is None or data.empty: return pd.DataFrame()
+    if isinstance(data.columns,pd.MultiIndex):
+        if symbol in data.columns.get_level_values(0): d=data[symbol].copy()
+        elif symbol in data.columns.get_level_values(-1): d=data.xs(symbol,axis=1,level=-1).copy()
+        else: return pd.DataFrame()
+    else: d=data.copy()
+    cols=["Open","High","Low","Close","Volume"]
+    if not all(c in d.columns for c in cols): return pd.DataFrame()
+    for c in cols: d[c]=pd.to_numeric(d[c],errors="coerce")
+    return d.dropna(subset=["Close"]).sort_index()
 
-    if len(df) < 80:
-        return None
 
-    last = df.iloc[-1]
-    prev = df.iloc[-2]
-
-    if pd.isna(last["AVG_TURNOVER20"]) or last["AVG_TURNOVER20"] < MIN_TURNOVER:
-        return None
-
-    conditions = [
-        last["Close"] > last["Open"],          # 今日收紅K
-        last["Close"] > prev["High"],          # 收盤過昨日高
-        last["Close"] > last["MA5"],           # 站上5日線
-        prev["RSI6"] < 25,                     # 前一日RSI低檔
-        last["VOL_RATIO"] >= 1.2,              # 反彈帶量
-        last["BIAS20"] <= -5,                  # 20日負乖離
-        last["LOW_POS20"] <= 35,               # 近20日低位
-        last["RET3"] <= -3,                    # 近3日跌深
-    ]
-
-    if not all(conditions):
-        return None
-
-    entry = float(last["Close"])
-    stop = float(min(last["Low"], entry * 0.95))
-    target1 = float(max(last["MA10"], entry * 1.03))
-    target2 = float(max(last["MA20"], entry * 1.06))
-
-    score = (
-        abs(float(last["BIAS20"])) * 1.0
-        + (25 - float(prev["RSI6"])) * 0.5
-        + float(last["VOL_RATIO"]) * 2.0
-        + abs(float(last["RET3"])) * 0.5
-        + (35 - float(last["LOW_POS20"])) * 0.2
-    )
-
-    return {
-        "score": round(score, 2),
-        "進場參考": round(entry, 2),
-        "停損": round(stop, 2),
-        "目標1": round(target1, 2),
-        "目標2": round(target2, 2),
-        "收盤": round(entry, 2),
-        "MA5": round(float(last["MA5"]), 2),
-        "MA10": round(float(last["MA10"]), 2),
-        "MA20": round(float(last["MA20"]), 2),
-        "BIAS20(%)": round(float(last["BIAS20"]), 2),
-        "RSI6": round(float(prev["RSI6"]), 2),
-        "量比": round(float(last["VOL_RATIO"]), 2),
-        "近3日漲跌(%)": round(float(last["RET3"]), 2),
-        "20日均成交額(億)": round(float(last["AVG_TURNOVER20"]) / 100_000_000, 2),
-        "資料日期": str(df.index[-1].date()),
-    }
+def evaluate(raw):
+    d=frame_for(raw,"")
+    if d.empty: return None,"行情欄位不足"
+    if len(d)<60: return None,"歷史資料不足"
+    c,v=d.Close,d.Volume
+    d["MA5"]=c.rolling(5).mean(); d["MA10"]=c.rolling(10).mean(); d["MA20"]=c.rolling(20).mean()
+    delta=c.diff(); gain=delta.clip(lower=0).rolling(6).mean(); loss=(-delta.clip(upper=0)).rolling(6).mean()
+    d["RSI6"]=100-100/(1+gain/loss.replace(0,np.nan))
+    d["BIAS20"]=(c/d.MA20-1)*100
+    d["VOL_RATIO"]=v/v.rolling(5).mean()
+    d["RET3"]=c.pct_change(3)*100
+    lo=d.Low.rolling(20).min(); hi=d.High.rolling(20).max()
+    d["LOW_POS20"]=(c-lo)/(hi-lo).replace(0,np.nan)*100
+    d["AVG_TURNOVER20"]=(c*v).rolling(20).mean()
+    z=d.iloc[-1]; p=d.iloc[-2]
+    if pd.isna(z.AVG_TURNOVER20) or z.AVG_TURNOVER20<MIN_TURNOVER: return None,"20日均成交額不足"
+    score=0; oversold=0; confirm=0; why=[]
+    def add(cond,pts,kind,label):
+        nonlocal score,oversold,confirm
+        if cond:
+            score+=pts
+            if kind=="o": oversold+=pts
+            if kind=="c": confirm+=pts
+            why.append(label)
+    add(pd.notna(z.BIAS20) and z.BIAS20<=-5,3,"o","20日負乖離<-5%")
+    add(pd.notna(z.BIAS20) and -5<z.BIAS20<=-3,2,"o","20日負乖離-3~-5%")
+    add(pd.notna(p.RSI6) and p.RSI6<=25,3,"o","前日RSI6<=25")
+    add(pd.notna(p.RSI6) and 25<p.RSI6<=35,2,"o","前日RSI6 25~35")
+    add(pd.notna(z.RET3) and z.RET3<=-5,2,"o","近3日跌幅<=-5%")
+    add(pd.notna(z.RET3) and -5<z.RET3<=-2,1,"o","近3日跌幅-2~-5%")
+    add(pd.notna(z.LOW_POS20) and z.LOW_POS20<=40,1,"o","近20日相對低檔")
+    add(z.Close>z.Open,1,"c","今日收紅")
+    add(pd.notna(z.MA5) and z.Close>z.MA5,1,"c","站上MA5")
+    add(z.Close>p.High,2,"c","突破昨日高點")
+    add(pd.notna(z.VOL_RATIO) and z.VOL_RATIO>=1.2,1,"c","量比>=1.2")
+    if score<5 or oversold<2 or confirm<1: return None,"分數或反彈確認不足"
+    entry=float(z.Close); stop=float(min(z.Low,entry*.95))
+    return {"score":score,"入選原因":"、".join(why),"資料日期":str(d.index[-1].date()),
+      "進場參考":round(entry,2),"停損":round(stop,2),
+      "目標1":round(max(float(z.MA10),entry*1.03),2),
+      "目標2":round(max(float(z.MA20),entry*1.06),2),
+      "收盤":round(entry,2),"MA5":round(float(z.MA5),2),
+      "MA10":round(float(z.MA10),2),"MA20":round(float(z.MA20),2),
+      "BIAS20(%)":round(float(z.BIAS20),2),"RSI6":round(float(p.RSI6),2),
+      "量比":round(float(z.VOL_RATIO),2),"近3日漲跌(%)":round(float(z.RET3),2),
+      "20日均成交額(億)":round(float(z.AVG_TURNOVER20)/1e8,2)}, "入選"
 
 
 def download_batch(symbols):
-    result = {}
     try:
-        data = yf.download(
-            symbols,
-            period="6mo",
-            interval="1d",
-            group_by="ticker",
-            auto_adjust=False,
-            progress=False,
-            threads=True,
-        )
-    except Exception:
-        return result
-
-    for symbol in symbols:
-        try:
-            if isinstance(data.columns, pd.MultiIndex):
-                df = data[symbol].copy()
-            else:
-                df = data.copy()
-
-            df = df.dropna(subset=["Close"])
-            if len(df) >= 80:
-                result[symbol] = df
-        except Exception:
-            continue
-
-    return result
+        data=yf.download(symbols,period="6mo",interval="1d",group_by="ticker",
+                         auto_adjust=False,progress=False,threads=True,timeout=25)
+    except Exception as e:
+        print("Yahoo批次下載失敗:",e); return {},len(symbols)
+    found={}
+    for sym in symbols:
+        d=frame_for(data,sym)
+        if len(d)>=60: found[sym]=d
+    return found,len(symbols)-len(found)
 
 
-def market_is_ok():
+def market_ok():
     try:
-        twii = yf.download("^TWII", period="3mo", interval="1d",
-                           auto_adjust=False, progress=False)
-        close = twii["Close"].dropna()
-        return bool(close.iloc[-1] > close.rolling(5).mean().iloc[-1])
-    except Exception:
-        return None
+        d=yf.download("^TWII",period="3mo",interval="1d",progress=False,threads=False)
+        c=d["Close"].dropna()
+        if len(c)<5:return None
+        return bool(c.iloc[-1]>c.rolling(5).mean().iloc[-1])
+    except Exception as e:
+        print("大盤資料錯誤:",e); return None
 
 
 def main():
-    stocks = get_stock_list()
-    stocks["symbol"] = stocks.apply(to_yf_symbol, axis=1)
-
-    symbol_to_name = dict(zip(stocks["symbol"], stocks["stock_name"]))
-    symbols = stocks["symbol"].drop_duplicates().tolist()
-
-    rows = []
-    batch_size = 40
-
-    for i in range(0, len(symbols), batch_size):
-        batch = symbols[i:i + batch_size]
-        prices = download_batch(batch)
-
-        for symbol, df in prices.items():
-            result = screen_one(df)
+    now=datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
+    stocks=official_universe(); names=dict(zip(stocks.symbol,stocks.name))
+    symbols=stocks.symbol.tolist()
+    stats={"universe":len(symbols),"downloaded":0,"download_missing":0,
+           "liquidity_rejected":0,"condition_rejected":0,"qualified_before_top_n":0}
+    results=[]
+    for i in range(0,len(symbols),BATCH):
+        batch=symbols[i:i+BATCH]
+        print(f"下載 {min(i+BATCH,len(symbols))}/{len(symbols)}")
+        found,missing=download_batch(batch)
+        stats["downloaded"]+=len(found); stats["download_missing"]+=missing
+        for sym,d in found.items():
+            # d already normalized; evaluate uses the same normalized columns
+            result,reason=evaluate(d)
             if result is None:
+                if reason=="20日均成交額不足":stats["liquidity_rejected"]+=1
+                else:stats["condition_rejected"]+=1
                 continue
+            result.update({"股票代號":sym.split(".")[0],"股票名稱":names.get(sym,""),
+                           "市場":"上市" if sym.endswith(".TW") else "上櫃"})
+            results.append(result)
+        time.sleep(.25)
+    stats["qualified_before_top_n"]=len(results)
+    cols=["股票代號","股票名稱","市場","score","入選原因","資料日期","進場參考","停損","目標1","目標2",
+          "收盤","MA5","MA10","MA20","BIAS20(%)","RSI6","量比","近3日漲跌(%)","20日均成交額(億)"]
+    out=pd.DataFrame(results)
+    if out.empty:out=pd.DataFrame(columns=cols)
+    else:out=out.sort_values("score",ascending=False).head(TOP_N).reindex(columns=cols)
+    mk=market_ok(); out["大盤站上5日線"]=mk
+    out.to_csv(os.path.join(OUT,"rebound_candidates.csv"),index=False,encoding="utf-8-sig")
+    diag={"generated_at_taipei":now,"sources":{"universe":[TWSE,TPEX],"historical_prices":"Yahoo Finance chart via yfinance"},
+          "statistics":stats,"market_above_ma5":mk,
+          "message":"零檔代表沒有通過分層反彈條件；請依統計判斷資料未取得或條件淘汰。"}
+    with open(os.path.join(OUT,"scan_diagnostics.json"),"w",encoding="utf-8") as f:json.dump(diag,f,ensure_ascii=False,indent=2)
+    print("掃描統計:",json.dumps(stats,ensure_ascii=False))
+    print(f"符合條件 {len(results)} 檔，CSV已輸出；診斷檔 output/scan_diagnostics.json")
+    if stats["downloaded"]==0:print("警告：官方股票清單有資料，但Yahoo歷史行情全部未取得。")
+    elif not results:print("本次沒有股票通過篩選；請查看診斷統計。")
 
-            result["股票代號"] = symbol.split(".")[0]
-            result["股票名稱"] = symbol_to_name.get(symbol, "")
-            rows.append(result)
-
-    columns = [
-        "股票代號", "股票名稱", "score", "資料日期",
-        "進場參考", "停損", "目標1", "目標2",
-        "收盤", "MA5", "MA10", "MA20",
-        "BIAS20(%)", "RSI6", "量比", "近3日漲跌(%)",
-        "20日均成交額(億)",
-    ]
-
-    if rows:
-        out = pd.DataFrame(rows)
-        out = out.sort_values("score", ascending=False).head(TOP_N)
-    else:
-        out = pd.DataFrame(columns=columns)
-
-    out = out[columns]
-
-    market_ok = market_is_ok()
-    out["大盤站上5日線"] = market_ok
-
-    path = os.path.join(OUT_DIR, "rebound_candidates.csv")
-    out.to_csv(path, index=False, encoding="utf-8-sig")
-
-    print(f"完成，共 {len(out)} 檔候選，輸出：{path}")
-    if market_ok is False:
-        print("警告：大盤未站上5日線，反彈策略建議降低部位。")
-
-def download_batch(symbols):
-    """批次下載日線資料，回傳 {symbol: DataFrame}"""
-    result = {}
-
-    try:
-        data = yf.download(
-            symbols,
-            period="6mo",
-            interval="1d",
-            group_by="ticker",
-            auto_adjust=False,
-            progress=False,
-            threads=True,
-        )
-    except Exception as e:
-        print(f"批次下載失敗：{e}")
-        return result
-
-    for symbol in symbols:
-        try:
-            if isinstance(data.columns, pd.MultiIndex):
-                df = data[symbol].copy()
-            else:
-                df = data.copy()
-
-            df = df.dropna(subset=["Close"])
-
-            if len(df) >= 80:
-                result[symbol] = df
-
-        except Exception:
-            continue
-
-    return result
-
-
-def market_is_ok():
-    """判斷加權指數是否站上 5 日線"""
-    try:
-        twii = yf.download(
-            "^TWII",
-            period="3mo",
-            interval="1d",
-            auto_adjust=False,
-            progress=False,
-        )
-
-        close = twii["Close"].dropna()
-
-        if len(close) < 5:
-            return None
-
-        ma5 = close.rolling(5).mean()
-        return bool(close.iloc[-1] > ma5.iloc[-1])
-
-    except Exception as e:
-        print(f"大盤資料取得失敗：{e}")
-        return None
-
-
-def main():
-    print("開始取得台股清單...")
-    stocks = get_stock_list()
-
-    stocks["symbol"] = stocks.apply(to_yf_symbol, axis=1)
-    symbol_to_name = dict(zip(stocks["symbol"], stocks["stock_name"]))
-    symbols = stocks["symbol"].drop_duplicates().tolist()
-
-    print(f"共 {len(symbols)} 檔股票，開始下載與篩選...")
-
-    rows = []
-    batch_size = 40
-
-    for i in range(0, len(symbols), batch_size):
-        batch = symbols[i:i + batch_size]
-        print(f"處理第 {i + 1}～{min(i + batch_size, len(symbols))} 檔...")
-
-        prices = download_batch(batch)
-
-        for symbol, df in prices.items():
-            result = screen_one(df)
-
-            if result is None:
-                continue
-
-            result["股票代號"] = symbol.split(".")[0]
-            result["股票名稱"] = symbol_to_name.get(symbol, "")
-            rows.append(result)
-
-    columns = [
-        "股票代號",
-        "股票名稱",
-        "score",
-        "資料日期",
-        "進場參考",
-        "停損",
-        "目標1",
-        "目標2",
-        "收盤",
-        "MA5",
-        "MA10",
-        "MA20",
-        "BIAS20(%)",
-        "RSI6",
-        "量比",
-        "近3日漲跌(%)",
-        "20日均成交額(億)",
-    ]
-
-    if rows:
-        out = pd.DataFrame(rows)
-        out = out.sort_values("score", ascending=False).head(TOP_N)
-        out = out.reset_index(drop=True)
-    else:
-        out = pd.DataFrame(columns=columns)
-
-    out = out.reindex(columns=columns)
-
-    market_ok = market_is_ok()
-    out["大盤站上5日線"] = market_ok
-
-    path = os.path.join(OUT_DIR, "rebound_candidates.csv")
-    out.to_csv(path, index=False, encoding="utf-8-sig")
-
-    print(f"完成，共 {len(out)} 檔候選")
-    print(f"輸出檔案：{path}")
-
-    if market_ok is False:
-        print("警告：大盤未站上 5 日線，反彈策略建議降低部位或暫停。")
-    elif market_ok is None:
-        print("提醒：大盤資料取得失敗，請人工確認大盤位置。")
-
-
-if __name__ == "__main__":
-    main()
-
+if __name__=="__main__":main()
