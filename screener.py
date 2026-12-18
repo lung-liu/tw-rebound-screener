@@ -12,7 +12,7 @@ TPEX="https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
 MIN_TURNOVER=30_000_000
 POOL_PATH="data/stock_pool.csv"
 BATCH=25
-TOP_N=30
+TOP_N=178  # 輸出股池內全部合格標的，不截斷
 S=requests.Session()
 S.headers.update({"User-Agent":"Mozilla/5.0"})
 
@@ -107,10 +107,13 @@ def evaluate(raw):
     add(pd.notna(z.VOL_RATIO) and z.VOL_RATIO>=1.2,1,"c","量比>=1.2")
     if score<5 or oversold<2 or confirm<1: return None,"分數或反彈確認不足"
     entry=float(z.Close); stop=float(min(z.Low,entry*.95))
-    return {"score":score,"入選原因":"、".join(why),"資料日期":str(d.index[-1].date()),
-      "進場參考":round(entry,2),"停損":round(stop,2),
-      "目標1":round(max(float(z.MA10),entry*1.03),2),
-      "目標2":round(max(float(z.MA20),entry*1.06),2),
+    target1=max(float(z.MA10),entry*1.03)
+    # MA20 可能低於 MA10；確保第二目標一定高於第一目標，避免目標倒置。
+    target2=max(float(z.MA20),entry*1.06,target1*1.02)
+    return {"技術反彈分數(非P_v2)":score,"入選原因":"、".join(why),"資料日期":str(d.index[-1].date()),
+      "進場參考(收盤參考非即時)":round(entry,2),"停損參考(需人工確認)":round(stop,2),
+      "目標1參考":round(target1,2),
+      "目標2參考":round(target2,2),
       "收盤":round(entry,2),"MA5":round(float(z.MA5),2),
       "MA10":round(float(z.MA10),2),"MA20":round(float(z.MA20),2),
       "BIAS20(%)":round(float(z.BIAS20),2),"RSI6":round(float(p.RSI6),2),
@@ -186,11 +189,11 @@ def main():
             results.append(result)
         time.sleep(.25)
     stats["qualified_before_top_n"]=len(results)
-    cols=["股票代號","股票名稱","市場","score","入選原因","資料日期","進場參考","停損","目標1","目標2",
+    cols=["股票代號","股票名稱","市場","技術反彈分數(非P_v2)","入選原因","資料日期","進場參考(收盤參考非即時)","停損參考(需人工確認)","目標1參考","目標2參考",
           "收盤","MA5","MA10","MA20","BIAS20(%)","RSI6","量比","近3日漲跌(%)","5日均成交額(萬)","20日均成交額(億)"]
     out=pd.DataFrame(results)
     if out.empty:out=pd.DataFrame(columns=cols)
-    else:out=out.sort_values("score",ascending=False).head(TOP_N).reindex(columns=cols)
+    else:out=out.sort_values("技術反彈分數(非P_v2)",ascending=False).head(TOP_N).reindex(columns=cols)
     market=fetch_market_index()
     twse_t86=fetch_api_snapshot('https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date='+datetime.now(timezone(timedelta(hours=8))).strftime('%Y%m%d')+'&selectType=ALL')
     tpex_inst=fetch_api_snapshot('https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading')
@@ -205,7 +208,9 @@ def main():
           "data_completeness":{"price_history":"available" if stats["downloaded"] else "unavailable","market_index":"available" if mk is not None else "unavailable","twse_institutional":"available" if twse_t86.get("available") else "unavailable","tpex_institutional":"available" if tpex_inst.get("available") else "unavailable","tpex_margin":"available" if tpex_margin.get("available") else "unavailable","fundamentals":"not_yet_integrated","event_risk":"not_yet_integrated","futures_positioning":"not_yet_integrated"},
           "stock_pool":"data/stock_pool.csv (178 unique codes; whitelist only)",
           "liquidity_rule":"5-day average turnover >= NT$30m",
-          "message":"零檔代表沒有通過分層反彈條件；請依統計判斷資料未取得或條件淘汰。"}
+          "scoring_status":"目前僅為技術反彈初篩分數，並非使用者P v2.0的100分完整評分；法人與融資資料目前僅作來源可用性診斷，尚未逐股合併計分。",
+          "output_policy":"輸出股池內全部合格標的，不截斷前30檔。",
+          "message":"本報告為技術初篩，不構成買進訊號；基本面、事件風險、逐股法人/融資與期貨部位尚未整合。零檔需檢查資料取得與篩選淘汰統計。"}
     with open(os.path.join(OUT,"scan_diagnostics.json"),"w",encoding="utf-8") as f:json.dump(diag,f,ensure_ascii=False,indent=2)
     print("掃描統計:",json.dumps(stats,ensure_ascii=False))
     print(f"符合條件 {len(results)} 檔，CSV已輸出；診斷檔 output/scan_diagnostics.json")
