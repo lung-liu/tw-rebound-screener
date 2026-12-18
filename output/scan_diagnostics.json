@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-18T16:21:33+08:00",
+  "generated_at_taipei": "2026-12-18T19:34:53+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -8,13 +8,15 @@
     "historical_prices": "Yahoo Finance chart via yfinance"
   },
   "statistics": {
-    "universe": 1261,
-    "downloaded": 1239,
-    "download_missing": 22,
-    "liquidity_rejected": 810,
-    "condition_rejected": 292,
-    "qualified_before_top_n": 137
+    "universe": 178,
+    "downloaded": 178,
+    "download_missing": 0,
+    "liquidity_rejected": 10,
+    "condition_rejected": 135,
+    "qualified_before_top_n": 33
   },
   "market_above_ma5": null,
+  "stock_pool": "data/stock_pool.csv (178 unique codes; whitelist only)",
+  "liquidity_rule": "5-day average turnover >= NT$30m",
   "message": "零檔代表沒有通過分層反彈條件；請依統計判斷資料未取得或條件淘汰。"
 }
