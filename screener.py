@@ -9,7 +9,8 @@ OUT="output"
 os.makedirs(OUT, exist_ok=True)
 TWSE="https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
 TPEX="https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
-MIN_TURNOVER=50_000_000
+MIN_TURNOVER=30_000_000
+POOL_PATH="data/stock_pool.csv"
 BATCH=25
 TOP_N=30
 S=requests.Session()
@@ -17,6 +18,12 @@ S.headers.update({"User-Agent":"Mozilla/5.0"})
 
 
 def official_universe():
+    # Strict whitelist: scan only the user's saved 178 common-stock codes.
+    pool=pd.read_csv(POOL_PATH,dtype={"code":str})
+    pool["code"]=pool["code"].str.strip().str.zfill(4)
+    pool["name"]=pool["name"].astype(str).str.strip()
+    if len(pool)!=178 or pool["code"].nunique()!=178:
+        raise ValueError(f"股池必須為178檔且代碼唯一；目前 {len(pool)} rows / {pool['code'].nunique()} unique")
     rows=[]; errors=[]
     for market,url,code_key,name_key in [
         ("twse",TWSE,"Code","Name"),
@@ -27,15 +34,24 @@ def official_universe():
             data=r.json()
             if not isinstance(data,list): raise ValueError("response is not a JSON list")
             for x in data:
-                code=str(x.get(code_key,"")).strip()
+                code=str(x.get(code_key,"")).strip().zfill(4)
+                if code not in set(pool["code"]): continue
                 name=str(x.get(name_key,"")).strip()
-                if code.isdigit() and 4 <= len(code) <= 6 and name:
+                if code.isdigit() and name:
                     rows.append({"code":code,"name":name,"market":market,
                                  "symbol":code+(".TW" if market=="twse" else ".TWO")})
         except Exception as e: errors.append(f"{market}: {e}")
     df=pd.DataFrame(rows).drop_duplicates("code")
     if df.empty: raise RuntimeError("TWSE/TPEx official feeds both failed: "+"; ".join(errors))
-    print(f"官方行情清單取得 {len(df)} 檔；上市/上櫃分別 {sum(df.market=='twse')}/{sum(df.market=='tpex')}")
+    # Retain every pool item for coverage diagnostics; unmatched entries are not silently replaced.
+    matched=set(df["code"])
+    missing=pool[~pool["code"].isin(matched)].copy()
+    if not missing.empty:
+        missing["market"]="unknown"
+        missing["symbol"]=missing["code"]+".TW"
+        df=pd.concat([df,missing[["code","name","market","symbol"]]],ignore_index=True)
+    df=df.drop_duplicates("code")
+    print(f"178檔股池載入；官方上市/上櫃報價對應 {len(matched)} 檔；未對應 {len(missing)} 檔")
     for e in errors: print("來源警告:",e)
     return df
 
@@ -66,9 +82,10 @@ def evaluate(raw):
     d["RET3"]=c.pct_change(3)*100
     lo=d.Low.rolling(20).min(); hi=d.High.rolling(20).max()
     d["LOW_POS20"]=(c-lo)/(hi-lo).replace(0,np.nan)*100
+    d["AVG_TURNOVER5"]=(c*v).rolling(5).mean()
     d["AVG_TURNOVER20"]=(c*v).rolling(20).mean()
     z=d.iloc[-1]; p=d.iloc[-2]
-    if pd.isna(z.AVG_TURNOVER20) or z.AVG_TURNOVER20<MIN_TURNOVER: return None,"20日均成交額不足"
+    if pd.isna(z.AVG_TURNOVER5) or z.AVG_TURNOVER5<MIN_TURNOVER: return None,"5日均成交額不足"
     score=0; oversold=0; confirm=0; why=[]
     def add(cond,pts,kind,label):
         nonlocal score,oversold,confirm
@@ -98,6 +115,7 @@ def evaluate(raw):
       "MA10":round(float(z.MA10),2),"MA20":round(float(z.MA20),2),
       "BIAS20(%)":round(float(z.BIAS20),2),"RSI6":round(float(p.RSI6),2),
       "量比":round(float(z.VOL_RATIO),2),"近3日漲跌(%)":round(float(z.RET3),2),
+      "5日均成交額(萬)":round(float(z.AVG_TURNOVER5)/1e4,1),
       "20日均成交額(億)":round(float(z.AVG_TURNOVER20)/1e8,2)}, "入選"
 
 
@@ -140,7 +158,7 @@ def main():
             # d already normalized; evaluate uses the same normalized columns
             result,reason=evaluate(d)
             if result is None:
-                if reason=="20日均成交額不足":stats["liquidity_rejected"]+=1
+                if reason=="5日均成交額不足":stats["liquidity_rejected"]+=1
                 else:stats["condition_rejected"]+=1
                 continue
             result.update({"股票代號":sym.split(".")[0],"股票名稱":names.get(sym,""),
@@ -149,7 +167,7 @@ def main():
         time.sleep(.25)
     stats["qualified_before_top_n"]=len(results)
     cols=["股票代號","股票名稱","市場","score","入選原因","資料日期","進場參考","停損","目標1","目標2",
-          "收盤","MA5","MA10","MA20","BIAS20(%)","RSI6","量比","近3日漲跌(%)","20日均成交額(億)"]
+          "收盤","MA5","MA10","MA20","BIAS20(%)","RSI6","量比","近3日漲跌(%)","5日均成交額(萬)","20日均成交額(億)"]
     out=pd.DataFrame(results)
     if out.empty:out=pd.DataFrame(columns=cols)
     else:out=out.sort_values("score",ascending=False).head(TOP_N).reindex(columns=cols)
@@ -157,6 +175,8 @@ def main():
     out.to_csv(os.path.join(OUT,"rebound_candidates.csv"),index=False,encoding="utf-8-sig")
     diag={"generated_at_taipei":now,"sources":{"universe":[TWSE,TPEX],"historical_prices":"Yahoo Finance chart via yfinance"},
           "statistics":stats,"market_above_ma5":mk,
+          "stock_pool":"data/stock_pool.csv (178 unique codes; whitelist only)",
+          "liquidity_rule":"5-day average turnover >= NT$30m",
           "message":"零檔代表沒有通過分層反彈條件；請依統計判斷資料未取得或條件淘汰。"}
     with open(os.path.join(OUT,"scan_diagnostics.json"),"w",encoding="utf-8") as f:json.dump(diag,f,ensure_ascii=False,indent=2)
     print("掃描統計:",json.dumps(stats,ensure_ascii=False))
