@@ -192,10 +192,10 @@ def main():
     if out.empty:out=pd.DataFrame(columns=cols)
     else:out=out.sort_values("score",ascending=False).head(TOP_N).reindex(columns=cols)
     market=fetch_market_index()
-        twse_t86=fetch_api_snapshot('https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date='+datetime.now(timezone(timedelta(hours=8))).strftime('%Y%m%d')+'&selectType=ALL')
-        tpex_inst=fetch_api_snapshot('https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading')
-        tpex_margin=fetch_api_snapshot('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance')
-        mk=market['above_ma5']; out['大盤站上5日線']=mk
+    twse_t86=fetch_api_snapshot('https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date='+datetime.now(timezone(timedelta(hours=8))).strftime('%Y%m%d')+'&selectType=ALL')
+    tpex_inst=fetch_api_snapshot('https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading')
+    tpex_margin=fetch_api_snapshot('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance')
+    mk=market['above_ma5']; out['大盤站上5日線']=mk
     out.to_csv(os.path.join(OUT,"rebound_candidates.csv"),index=False,encoding="utf-8-sig")
     diag={"generated_at_taipei":now,"sources":{"universe":[TWSE,TPEX],"historical_prices":"Yahoo Finance chart via yfinance"},
           "statistics":stats,"market_above_ma5":mk,
