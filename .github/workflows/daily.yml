@@ -1,4 +1,4 @@
-name: Daily Rebound Screener
+name: 台股 P v2.0 智慧選股系統C
 
 on:
   push:
