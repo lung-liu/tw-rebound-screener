@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-18T23:26:03+08:00",
+  "generated_at_taipei": "2026-12-18T23:31:52+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -72,31 +72,9 @@
       "error": "OK"
     },
     "tpex_3insti_daily_trading": {
-      "available": true,
-      "count": 882,
-      "sample": {
-        "Date": "1151218",
-        "SecuritiesCompanyCode": "00411A",
-        "CompanyName": "主動統一前沿科技",
-        "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Buy": "998000",
-        " Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Sell": "450000",
-        "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Difference": "548000",
-        "Foreign Dealers-Total Buy": "0",
-        "Foreign Dealers-TotalSell": "0",
-        "ForeignDealers-Difference": "0",
-        "ForeignInvestorsIncludeMainlandAreaInvestors-TotalBuy": "998000",
-        "ForeignInvestorsIncludeMainlandAreaInvestors-TotalSell": "450000",
-        "ForeignInvestorsInclude MainlandAreaInvestors-Difference": "548000",
-        "SecuritiesInvestmentTrustCompanies-TotalBuy": "0",
-        "SecuritiesInvestmentTrustCompanies-TotalSell": "0",
-        "SecuritiesInvestmentTrustCompanies-Difference": "0",
-        "Dealers-TotalBuy": "2650344",
-        "Dealers-TotalSell": "494599",
-        "Dealers-Difference": "2155745",
-        "Dealers -TotalSell": "494599",
-        "TotalDifference": "2703745"
-      },
-      "error": null
+      "available": false,
+      "count": 0,
+      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
     }
   },
   "margin_data": {
@@ -133,7 +111,7 @@
     "price_history": "available",
     "market_index": "available",
     "twse_institutional": "available",
-    "tpex_institutional": "available",
+    "tpex_institutional": "unavailable",
     "tpex_margin": "available",
     "fundamentals": "not_yet_integrated",
     "event_risk": "not_yet_integrated",
@@ -141,7 +119,18 @@
   },
   "stock_pool": "data/stock_pool.csv (178 unique codes; whitelist only)",
   "liquidity_rule": "5-day average turnover >= NT$30m",
-  "scoring_status": "目前僅為技術反彈初篩分數，並非使用者P v2.0的100分完整評分；法人與融資資料目前僅作來源可用性診斷，尚未逐股合併計分。",
+  "scoring_status": {
+    "maximum_score": 100,
+    "weights": {
+      "market_sector": 15,
+      "fundamentals_drop_reason": 15,
+      "institutional_chips": 20,
+      "price_volume": 25,
+      "technical": 10,
+      "risk_reward_execution": 15
+    },
+    "current_status": "尚未完成完整P v2.0；僅技術指標10分可計算，其餘五項因逐股資料/事件與執行條件尚未整合而留白，P_v2總分刻意留空，不以缺值當0分或假裝完整評分已完成。"
+  },
   "output_policy": "輸出股池內全部合格標的，不截斷前30檔。",
-  "message": "本報告為技術初篩，不構成買進訊號；基本面、事件風險、逐股法人/融資與期貨部位尚未整合。零檔需檢查資料取得與篩選淘汰統計。"
+  "message": "P v2.0正式制度滿分100分：市場產業15、基本面與下跌原因15、法人籌碼20、價量結構25、技術指標10、風險報酬與執行15。當前僅技術10分可計算；未取得的逐股資料不得臆測，故總分留白、不可據此下單。完整整合尚未完成。零檔需檢查資料取得與篩選淘汰統計。"
 }
