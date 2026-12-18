@@ -132,14 +132,34 @@ def download_batch(symbols):
     return found,len(symbols)-len(found)
 
 
-def market_ok():
+def fetch_market_index():
     try:
-        d=yf.download("^TWII",period="3mo",interval="1d",progress=False,threads=False)
-        c=d["Close"].dropna()
-        if len(c)<5:return None
-        return bool(c.iloc[-1]>c.rolling(5).mean().iloc[-1])
-    except Exception as e:
-        print("大盤資料錯誤:",e); return None
+        raw=yf.download('^TWII',period='3mo',interval='1d',auto_adjust=False,progress=False,threads=False,timeout=25)
+        if raw is None or raw.empty: return {'above_ma5':None,'error':'empty index response'}
+        if isinstance(raw.columns,pd.MultiIndex):
+            cols=[c for c in raw.columns if 'Close' in c]
+            if not cols: raise ValueError('Close column missing')
+            s=raw[cols[0]]
+        else:
+            if 'Close' not in raw.columns: raise ValueError('Close column missing')
+            s=raw['Close']
+        if isinstance(s,pd.DataFrame): s=s.iloc[:,0]
+        s=pd.to_numeric(s,errors='coerce').dropna()
+        if len(s)<5: return {'above_ma5':None,'error':'fewer than 5 observations'}
+        ma=float(s.rolling(5).mean().iloc[-1]); close=float(s.iloc[-1])
+        return {'above_ma5':bool(close>ma),'date':str(s.index[-1].date()),'close':round(close,2),'ma5':round(ma,2),'error':None}
+    except Exception as e: return {'above_ma5':None,'error':str(e)}
+
+def fetch_api_snapshot(url):
+    try:
+        r=S.get(url,timeout=25); r.raise_for_status(); data=r.json()
+        if isinstance(data,list): return {'available':bool(data),'count':len(data),'sample':data[0] if data else None,'error':None}
+        if isinstance(data,dict): return {'available':bool(data.get('data')),'count':len(data.get('data',[])),'fields':data.get('fields',[]),'sample':data.get('data',[None])[0] if data.get('data') else None,'error':data.get('stat')}
+        return {'available':False,'count':0,'error':'unexpected response type'}
+    except Exception as e: return {'available':False,'count':0,'error':str(e)}
+
+def market_ok():
+    return fetch_market_index()['above_ma5']
 
 
 def main():
@@ -171,10 +191,18 @@ def main():
     out=pd.DataFrame(results)
     if out.empty:out=pd.DataFrame(columns=cols)
     else:out=out.sort_values("score",ascending=False).head(TOP_N).reindex(columns=cols)
-    mk=market_ok(); out["大盤站上5日線"]=mk
+    market=fetch_market_index()
+        twse_t86=fetch_api_snapshot('https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date='+datetime.now(timezone(timedelta(hours=8))).strftime('%Y%m%d')+'&selectType=ALL')
+        tpex_inst=fetch_api_snapshot('https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading')
+        tpex_margin=fetch_api_snapshot('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance')
+        mk=market['above_ma5']; out['大盤站上5日線']=mk
     out.to_csv(os.path.join(OUT,"rebound_candidates.csv"),index=False,encoding="utf-8-sig")
     diag={"generated_at_taipei":now,"sources":{"universe":[TWSE,TPEX],"historical_prices":"Yahoo Finance chart via yfinance"},
           "statistics":stats,"market_above_ma5":mk,
+          "market_index":market,
+          "institutional_data":{"twse_t86":twse_t86,"tpex_3insti_daily_trading":tpex_inst},
+          "margin_data":{"tpex_mainboard_margin_balance":tpex_margin},
+          "data_completeness":{"price_history":"available" if stats["downloaded"] else "unavailable","market_index":"available" if mk is not None else "unavailable","twse_institutional":"available" if twse_t86.get("available") else "unavailable","tpex_institutional":"available" if tpex_inst.get("available") else "unavailable","tpex_margin":"available" if tpex_margin.get("available") else "unavailable","fundamentals":"not_yet_integrated","event_risk":"not_yet_integrated","futures_positioning":"not_yet_integrated"},
           "stock_pool":"data/stock_pool.csv (178 unique codes; whitelist only)",
           "liquidity_rule":"5-day average turnover >= NT$30m",
           "message":"零檔代表沒有通過分層反彈條件；請依統計判斷資料未取得或條件淘汰。"}
