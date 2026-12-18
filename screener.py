@@ -110,7 +110,10 @@ def evaluate(raw):
     target1=max(float(z.MA10),entry*1.03)
     # MA20 可能低於 MA10；確保第二目標一定高於第一目標，避免目標倒置。
     target2=max(float(z.MA20),entry*1.06,target1*1.02)
-    return {"技術反彈分數(非P_v2)":score,"入選原因":"、".join(why),"資料日期":str(d.index[-1].date()),
+    return {"技術反彈分數(10分制)":round(score/19*10,1),
+      "P_v2總分(100分)":None,"市場產業(15)":None,"基本面與下跌原因(15)":None,
+      "法人籌碼(20)":None,"價量結構(25)":None,"技術指標(10)":round(score/19*10,1),
+      "風險報酬與執行(15)":None,"P_v2評分狀態":"資料未齊，不計總分","入選原因":"、".join(why),"資料日期":str(d.index[-1].date()),
       "進場參考(收盤參考非即時)":round(entry,2),"停損參考(需人工確認)":round(stop,2),
       "目標1參考":round(target1,2),
       "目標2參考":round(target2,2),
@@ -189,11 +192,11 @@ def main():
             results.append(result)
         time.sleep(.25)
     stats["qualified_before_top_n"]=len(results)
-    cols=["股票代號","股票名稱","市場","技術反彈分數(非P_v2)","入選原因","資料日期","進場參考(收盤參考非即時)","停損參考(需人工確認)","目標1參考","目標2參考",
+    cols=["股票代號","股票名稱","市場","P_v2總分(100分)","P_v2評分狀態","市場產業(15)","基本面與下跌原因(15)","法人籌碼(20)","價量結構(25)","技術指標(10)","風險報酬與執行(15)","技術反彈分數(10分制)","入選原因","資料日期","進場參考(收盤參考非即時)","停損參考(需人工確認)","目標1參考","目標2參考",
           "收盤","MA5","MA10","MA20","BIAS20(%)","RSI6","量比","近3日漲跌(%)","5日均成交額(萬)","20日均成交額(億)"]
     out=pd.DataFrame(results)
     if out.empty:out=pd.DataFrame(columns=cols)
-    else:out=out.sort_values("技術反彈分數(非P_v2)",ascending=False).head(TOP_N).reindex(columns=cols)
+    else:out=out.sort_values("技術反彈分數(10分制)",ascending=False).head(TOP_N).reindex(columns=cols)
     market=fetch_market_index()
     twse_t86=fetch_api_snapshot('https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date='+datetime.now(timezone(timedelta(hours=8))).strftime('%Y%m%d')+'&selectType=ALL')
     tpex_inst=fetch_api_snapshot('https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading')
@@ -208,9 +211,9 @@ def main():
           "data_completeness":{"price_history":"available" if stats["downloaded"] else "unavailable","market_index":"available" if mk is not None else "unavailable","twse_institutional":"available" if twse_t86.get("available") else "unavailable","tpex_institutional":"available" if tpex_inst.get("available") else "unavailable","tpex_margin":"available" if tpex_margin.get("available") else "unavailable","fundamentals":"not_yet_integrated","event_risk":"not_yet_integrated","futures_positioning":"not_yet_integrated"},
           "stock_pool":"data/stock_pool.csv (178 unique codes; whitelist only)",
           "liquidity_rule":"5-day average turnover >= NT$30m",
-          "scoring_status":"目前僅為技術反彈初篩分數，並非使用者P v2.0的100分完整評分；法人與融資資料目前僅作來源可用性診斷，尚未逐股合併計分。",
+          "scoring_status":{"maximum_score":100,"weights":{"market_sector":15,"fundamentals_drop_reason":15,"institutional_chips":20,"price_volume":25,"technical":10,"risk_reward_execution":15},"current_status":"尚未完成完整P v2.0；僅技術指標10分可計算，其餘五項因逐股資料/事件與執行條件尚未整合而留白，P_v2總分刻意留空，不以缺值當0分或假裝完整評分已完成。"},
           "output_policy":"輸出股池內全部合格標的，不截斷前30檔。",
-          "message":"本報告為技術初篩，不構成買進訊號；基本面、事件風險、逐股法人/融資與期貨部位尚未整合。零檔需檢查資料取得與篩選淘汰統計。"}
+          "message":"P v2.0正式制度滿分100分：市場產業15、基本面與下跌原因15、法人籌碼20、價量結構25、技術指標10、風險報酬與執行15。當前僅技術10分可計算；未取得的逐股資料不得臆測，故總分留白、不可據此下單。完整整合尚未完成。零檔需檢查資料取得與篩選淘汰統計。"}
     with open(os.path.join(OUT,"scan_diagnostics.json"),"w",encoding="utf-8") as f:json.dump(diag,f,ensure_ascii=False,indent=2)
     print("掃描統計:",json.dumps(stats,ensure_ascii=False))
     print(f"符合條件 {len(results)} 檔，CSV已輸出；診斷檔 output/scan_diagnostics.json")
