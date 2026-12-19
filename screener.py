@@ -135,6 +135,16 @@ def download_batch(symbols):
     for sym in symbols:
         d=frame_for(data,sym)
         if len(d)>=60: found[sym]=d
+    # Retry symbols missed by the batch request one by one to reduce transient Yahoo gaps.
+    for sym in symbols:
+        if sym in found: continue
+        try:
+            single=yf.download(sym,period="6mo",interval="1d",auto_adjust=False,
+                               progress=False,threads=False,timeout=25)
+            d=frame_for(single,sym)
+            if len(d)>=60: found[sym]=d
+        except Exception as e:
+            print(f"單檔重試失敗 {sym}: {e}")
     return found,len(symbols)-len(found)
 
 
