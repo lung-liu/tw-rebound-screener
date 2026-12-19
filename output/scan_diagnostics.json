@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-19T20:37:20+08:00",
+  "generated_at_taipei": "2026-12-19T20:39:17+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -105,9 +105,11 @@
         ]
       },
       "twse_margin": {
-        "available": false,
-        "count": 0,
-        "error": "近14日找不到有資料的交易日",
+        "available": true,
+        "count": 1321,
+        "error": null,
+        "url": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date=20261218&selectType=ALL",
+        "selected_date": "20261218",
         "attempts": [
           {
             "date": "20261219",
@@ -116,76 +118,10 @@
           },
           {
             "date": "20261218",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261217",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261216",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261215",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261214",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261213",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261212",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261211",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261210",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261209",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261208",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261207",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261206",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261205",
-            "count": 0,
+            "count": 1321,
             "error": null
           }
-        ],
-        "url": "marginTrading/MI_MARGN"
+        ]
       }
     }
   },
