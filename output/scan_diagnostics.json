@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-19T20:20:08+08:00",
+  "generated_at_taipei": "2026-12-19T20:37:20+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -31,10 +31,10 @@
       "tpex_eps": 903,
       "twse_news": 106,
       "tpex_news": 65,
-      "twse_inst": 0,
       "tpex_inst": 882,
-      "twse_margin": 0,
-      "tpex_margin": 930
+      "tpex_margin": 930,
+      "twse_inst": 15516,
+      "twse_margin": 0
     },
     "feeds": {
       "twse_revenue": {
@@ -73,29 +73,119 @@
         "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O"
       },
-      "twse_inst": {
-        "available": false,
-        "count": 0,
-        "error": null,
-        "url": "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=20261219&selectType=ALL"
-      },
       "tpex_inst": {
         "available": true,
         "count": 882,
         "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading"
       },
-      "twse_margin": {
-        "available": false,
-        "count": 0,
-        "error": null,
-        "url": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date=20261219&selectType=ALL"
-      },
       "tpex_margin": {
         "available": true,
         "count": 930,
         "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
+      },
+      "twse_inst": {
+        "available": true,
+        "count": 15516,
+        "error": null,
+        "url": "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=20261218&selectType=ALL",
+        "selected_date": "20261218",
+        "attempts": [
+          {
+            "date": "20261219",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261218",
+            "count": 15516,
+            "error": null
+          }
+        ]
+      },
+      "twse_margin": {
+        "available": false,
+        "count": 0,
+        "error": "近14日找不到有資料的交易日",
+        "attempts": [
+          {
+            "date": "20261219",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261218",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261217",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261216",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261215",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261214",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261213",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261212",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261211",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261210",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261209",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261208",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261207",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261206",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261205",
+            "count": 0,
+            "error": null
+          }
+        ],
+        "url": "marginTrading/MI_MARGN"
       }
     }
   },
