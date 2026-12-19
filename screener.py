@@ -188,7 +188,7 @@ def fetch_rows(url):
             else:
                 d=rows
         if not isinstance(d,list): raise ValueError("非列表JSON")
-        return d,{"available":bool(d),"count":len(d),"error":None,"url":url}
+        return d,{"available":bool(d),"count":len(d),"sample":d[0] if d else None,"error":None,"url":url}
     except Exception as e:
         return [],{"available":False,"count":0,"error":str(e),"url":url}
 
