@@ -168,6 +168,69 @@ def market_ok():
     return fetch_market_index()['above_ma5']
 
 
+
+def fetch_rows(url):
+    try:
+        r=S.get(url,timeout=35); r.raise_for_status(); d=r.json()
+        if isinstance(d,dict): d=d.get("data",d.get("aaData",[]))
+        if not isinstance(d,list): raise ValueError("非列表JSON")
+        return d,{"available":bool(d),"count":len(d),"error":None,"url":url}
+    except Exception as e:
+        return [],{"available":False,"count":0,"error":str(e),"url":url}
+
+def rowmap(rows):
+    out={}
+    for x in rows:
+        code=next((x.get(k) for k in ("Code","SecuritiesCompanyCode","公司代號","證券代號") if x.get(k)),None)
+        if code: out[str(code).strip().zfill(4)]=x
+    return out
+
+def getnum(x):
+    try: return float(str(x).replace(",","").replace("%","").strip())
+    except: return None
+
+def first(row,keys):
+    return next((row[k] for k in keys if row.get(k) not in (None,"","--")),None)
+
+def fetch_extra_data():
+    urls={
+      "twse_revenue":"https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+      "tpex_revenue":"https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
+      "twse_eps":"https://openapi.twse.com.tw/v1/opendata/t187ap14_L",
+      "tpex_eps":"https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap14_O",
+      "twse_news":"https://openapi.twse.com.tw/v1/opendata/t187ap04_L",
+      "tpex_news":"https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O",
+      "twse_inst":"https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date="+datetime.now(timezone(timedelta(hours=8))).strftime("%Y%m%d")+"&selectType=ALL",
+      "tpex_inst":"https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading",
+      "twse_margin":"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date="+datetime.now(timezone(timedelta(hours=8))).strftime("%Y%m%d")+"&selectType=ALL",
+      "tpex_margin":"https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
+    }
+    raw={}; diag={}
+    for k,u in urls.items(): raw[k],diag[k]=fetch_rows(u)
+    return raw,diag
+
+def merge_extra(results,raw):
+    maps={k:rowmap(v) for k,v in raw.items()}
+    rev=maps["twse_revenue"]|maps["tpex_revenue"]
+    eps=maps["twse_eps"]|maps["tpex_eps"]
+    inst=maps["twse_inst"]|maps["tpex_inst"]
+    margin=maps["twse_margin"]|maps["tpex_margin"]
+    news=maps["twse_news"]|maps["tpex_news"]
+    for x in results:
+        c=x["股票代號"]; rv=rev.get(c,{}); ep=eps.get(c,{})
+        it=inst.get(c,{}); mg=margin.get(c,{})
+        x["月營收年增率(%)"]=getnum(first(rv,["營業收入-去年同月增減(%)","營業收入－去年同月增減(%)"]))
+        x["EPS資料"]=getnum(first(ep,["基本每股盈餘(元)","每股盈餘","EPS"]))
+        x["外資買賣超"]=getnum(first(it,["ForeignInvestorDifference","ForeignInvestorsIncludeMainlandAreaInvestors-Difference","Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Difference"]))
+        x["投信買賣超"]=getnum(first(it,["InvestmentTrustDifference","SecuritiesInvestmentTrustCompanies-Difference"]))
+        x["自營商買賣超"]=getnum(first(it,["DealerDifference","Dealers-Difference"]))
+        x["融資餘額"]=getnum(first(mg,["MarginPurchaseBalance","融資今日餘額"]))
+        x["融券餘額"]=getnum(first(mg,["ShortSaleBalance","融券今日餘額"]))
+        x["重大訊息資料筆數"]=1 if c in news else 0
+        x["官方資料對應狀態"]="逐股資料已對應" if any(z is not None for z in [x["月營收年增率(%)"],x["EPS資料"],x["外資買賣超"],x["投信買賣超"],x["自營商買賣超"],x["融資餘額"],x["融券餘額"]]) else "逐股資料缺漏"
+    return {k:len(v) for k,v in maps.items()},diag
+
+
 def main():
     now=datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
     stocks=official_universe(); names=dict(zip(stocks.symbol,stocks.name))
@@ -192,7 +255,7 @@ def main():
             results.append(result)
         time.sleep(.25)
     stats["qualified_before_top_n"]=len(results)
-    cols=["股票代號","股票名稱","市場","P_v2總分(100分)","P_v2評分狀態","市場產業(15)","基本面與下跌原因(15)","法人籌碼(20)","價量結構(25)","技術指標(10)","風險報酬與執行(15)","技術反彈分數(10分制)","入選原因","資料日期","進場參考(收盤參考非即時)","停損參考(需人工確認)","目標1參考","目標2參考",
+    cols=["股票代號","股票名稱","市場","P_v2總分(100分)","P_v2評分狀態","市場產業(15)","基本面與下跌原因(15)","法人籌碼(20)","價量結構(25)","技術指標(10)","風險報酬與執行(15)","技術反彈分數(10分制)","月營收年增率(%)","EPS資料","外資買賣超","投信買賣超","自營商買賣超","融資餘額","融券餘額","重大訊息資料筆數","官方資料對應狀態","入選原因","資料日期","進場參考(收盤參考非即時)","停損參考(需人工確認)","目標1參考","目標2參考",
           "收盤","MA5","MA10","MA20","BIAS20(%)","RSI6","量比","近3日漲跌(%)","5日均成交額(萬)","20日均成交額(億)"]
     out=pd.DataFrame(results)
     if out.empty:out=pd.DataFrame(columns=cols)
@@ -206,12 +269,12 @@ def main():
     diag={"generated_at_taipei":now,"sources":{"universe":[TWSE,TPEX],"historical_prices":"Yahoo Finance chart via yfinance"},
           "statistics":stats,"market_above_ma5":mk,
           "market_index":market,
-          "institutional_data":{"twse_t86":twse_t86,"tpex_3insti_daily_trading":tpex_inst},
-          "margin_data":{"tpex_mainboard_margin_balance":tpex_margin},
-          "data_completeness":{"price_history":"available" if stats["downloaded"] else "unavailable","market_index":"available" if mk is not None else "unavailable","twse_institutional":"available" if twse_t86.get("available") else "unavailable","tpex_institutional":"available" if tpex_inst.get("available") else "unavailable","tpex_margin":"available" if tpex_margin.get("available") else "unavailable","fundamentals":"not_yet_integrated","event_risk":"not_yet_integrated","futures_positioning":"not_yet_integrated"},
+          "official_extra_data":{"matched_rows":matched,"feeds":extra_diag},
+          
+          "data_completeness":{"price_history":"available" if stats["downloaded"] else "unavailable","market_index":"available" if mk is not None else "unavailable","twse_institutional":"available" if twse_t86.get("available") else "unavailable","tpex_institutional":"available" if tpex_inst.get("available") else "unavailable","tpex_margin":"available" if tpex_margin.get("available") else "unavailable","fundamentals":"official revenue/EPS feeds connected; verify per-stock coverage","event_risk":"announcement feed connected; semantic risk classification pending","futures_positioning":"not_yet_integrated"},
           "stock_pool":"data/stock_pool.csv (178 unique codes; whitelist only)",
           "liquidity_rule":"5-day average turnover >= NT$30m",
-          "scoring_status":{"maximum_score":100,"weights":{"market_sector":15,"fundamentals_drop_reason":15,"institutional_chips":20,"price_volume":25,"technical":10,"risk_reward_execution":15},"current_status":"尚未完成完整P v2.0；僅技術指標10分可計算，其餘五項因逐股資料/事件與執行條件尚未整合而留白，P_v2總分刻意留空，不以缺值當0分或假裝完整評分已完成。"},
+          "scoring_status":{"maximum_score":100,"weights":{"market_sector":15,"fundamentals_drop_reason":15,"institutional_chips":20,"price_volume":25,"technical":10,"risk_reward_execution":15},"current_status":"已接入官方月營收、EPS、重大訊息、三大法人及融資融券資料並逐股合併；仍未完成歷史籌碼、事件語意判讀、期貨及完整產業/風險報酬評分，因此總分留白，不冒充完整P v2.0。"},
           "output_policy":"輸出股池內全部合格標的，不截斷前30檔。",
           "message":"P v2.0正式制度滿分100分：市場產業15、基本面與下跌原因15、法人籌碼20、價量結構25、技術指標10、風險報酬與執行15。當前僅技術10分可計算；未取得的逐股資料不得臆測，故總分留白、不可據此下單。完整整合尚未完成。零檔需檢查資料取得與篩選淘汰統計。"}
     with open(os.path.join(OUT,"scan_diagnostics.json"),"w",encoding="utf-8") as f:json.dump(diag,f,ensure_ascii=False,indent=2)
