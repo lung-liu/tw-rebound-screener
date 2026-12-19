@@ -195,7 +195,7 @@ def fetch_rows(url):
 def rowmap(rows):
     out={}
     for x in rows:
-        code=next((x.get(k) for k in ("Code","SecuritiesCompanyCode","公司代號","證券代號","股票代號") if x.get(k)),None)
+        code=next((x.get(k) for k in ("Code","SecuritiesCompanyCode","公司代號","證券代號","股票代號","代號") if x.get(k)),None)
         if code: out[str(code).strip().zfill(4)]=x
     return out
 
