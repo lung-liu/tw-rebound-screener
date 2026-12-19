@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-19T20:45:15+08:00",
+  "generated_at_taipei": "2026-12-19T20:47:06+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -9,10 +9,10 @@
   },
   "statistics": {
     "universe": 178,
-    "downloaded": 178,
-    "download_missing": 0,
+    "downloaded": 177,
+    "download_missing": 1,
     "liquidity_rejected": 10,
-    "condition_rejected": 135,
+    "condition_rejected": 134,
     "qualified_before_top_n": 33
   },
   "market_above_ma5": true,
@@ -267,15 +267,10 @@
         "sample": {
           "代號": "00400A",
           "名稱": "主動國泰動能高息",
-          "買進": "0",
-          "賣出": "0",
-          "現金償還": "7",
-          "前日餘額": "5",
-          "今日餘額": "5",
-          "次一營業日限額": "626,535",
-          "現券償還": "0",
-          "資券互抵": "405",
-          "註記": " "
+          "融資前日餘額": "14,209",
+          "融資今日餘額": "12,536",
+          "融券前日餘額": "5",
+          "融券今日餘額": "5"
         },
         "tables_debug": [
           {
