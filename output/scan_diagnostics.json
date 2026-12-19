@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-19T20:43:22+08:00",
+  "generated_at_taipei": "2026-12-19T20:45:15+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -56,6 +56,7 @@
           "累計營業收入-前期比較增減(%)": "5.070788971906644",
           "備註": "-"
         },
+        "tables_debug": null,
         "error": null,
         "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
       },
@@ -78,6 +79,7 @@
           "累計營業收入-前期比較增減(%)": "8.151235860243752",
           "備註": "-"
         },
+        "tables_debug": null,
         "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"
       },
@@ -98,6 +100,7 @@
           "營業外收入及支出": "1895749.00",
           "稅後淨利": "7921300.00"
         },
+        "tables_debug": null,
         "error": null,
         "url": "https://openapi.twse.com.tw/v1/opendata/t187ap14_L"
       },
@@ -118,6 +121,7 @@
           "營業外收入及支出": "68666.00",
           "稅後淨利": "169037.00"
         },
+        "tables_debug": null,
         "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap14_O"
       },
@@ -135,6 +139,7 @@
           "事實發生日": "1151221",
           "說明": "符合條款第四條第XX款：12\r\n事實發生日：115/12/21\r\n1.召開法人說明會之日期：115/12/21\r\n2.召開法人說明會之時間：15 時 10 分 \r\n3.召開法人說明會之地點：臺灣證券交易所(101大樓)1樓資訊展示中心 (台北市信義區信義路五段7號)\r\n4.法人說明會擇要訊息：本公司受邀參加臺灣證券交易所舉辦之創新板公司法人說明會，說明本公司營運概況及未來展望。\r\n5.其他應敘明事項：無\r\n完整財務業務資訊請至公開資訊觀測站之法人說明會一覽表或法說會項目下查閱。"
         },
+        "tables_debug": null,
         "error": null,
         "url": "https://openapi.twse.com.tw/v1/opendata/t187ap04_L"
       },
@@ -152,6 +157,7 @@
           "事實發生日": "1151103",
           "說明": "1.事實發生日：民國115年11月03日\r\n2.公司名稱：長耀地產投資股份有限公司(原名：森寶開發股份有限公司)\r\n3.與公司關係(請輸入本公司或子公司)：本公司\r\n4.相互持股比例：不適用\r\n5.發生緣由：\r\n(1)公司名稱變更核准日期/事實發生日：民國115年11月03日\r\n(2)公司名稱變更核准文號：經授商字第11530159830號\r\n(3)更名案股東會決議通過日期：民國115年09月29日\r\n(4)變更前公司名稱：森寶開發股份有限公司\r\n(5)變更後公司名稱：長耀地產投資股份有限公司\r\n(6)變更前公司簡稱：森寶\r\n(7)變更後公司簡稱：長耀地產\r\n6.因應措施：無\r\n7.其他應敘明事項：(1)本公司於115年11月4日取得經濟部核准變更登記函。 \r\n(2)本公司股票簡稱變動為「長耀地產」，股票代號未變動仍為「3489」。\r\n(3)本公司英文名稱變更為「Ever Glory Real Estate Investment Co., Ltd.」 \r\n(4)有關本公司更名全面換發有價證券等相關事宜，俟日期確定後，另行公告。\r\n(5)依據「財團法人中華民國證券櫃檯買賣中心證券商營業處所買賣有價證券業務規\r\n則」第九條之一規定，連續公告三個月。"
         },
+        "tables_debug": null,
         "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O"
       },
@@ -180,6 +186,7 @@
           "Dealers -TotalSell": "494599",
           "TotalDifference": "2703745"
         },
+        "tables_debug": null,
         "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading"
       },
@@ -209,6 +216,7 @@
           "Offsetting": "0",
           "Note": ""
         },
+        "tables_debug": null,
         "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
       },
@@ -236,6 +244,7 @@
           "自營商買賣超股數(避險)": "106,934,102",
           "三大法人買賣超股數": "126,882,202"
         },
+        "tables_debug": null,
         "error": null,
         "url": "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=20261218&selectType=ALL",
         "selected_date": "20261218",
@@ -268,6 +277,70 @@
           "資券互抵": "405",
           "註記": " "
         },
+        "tables_debug": [
+          {
+            "index": 0,
+            "title": "115年12月18日 信用交易統計",
+            "fields": [
+              "項目",
+              "買進",
+              "賣出",
+              "現金(券)償還",
+              "前日餘額",
+              "今日餘額"
+            ],
+            "sample": [
+              "融資(交易單位)",
+              "337,843",
+              "380,785",
+              "13,996",
+              "8,530,791",
+              "8,473,853"
+            ],
+            "count": 3
+          },
+          {
+            "index": 1,
+            "title": "115年12月18日 融資融券彙總 (全部)",
+            "fields": [
+              "代號",
+              "名稱",
+              "買進",
+              "賣出",
+              "現金償還",
+              "前日餘額",
+              "今日餘額",
+              "次一營業日限額",
+              "買進",
+              "賣出",
+              "現券償還",
+              "前日餘額",
+              "今日餘額",
+              "次一營業日限額",
+              "資券互抵",
+              "註記"
+            ],
+            "sample": [
+              "00400A",
+              "主動國泰動能高息",
+              "181",
+              "1,847",
+              "7",
+              "14,209",
+              "12,536",
+              "626,535",
+              "0",
+              "0",
+              "0",
+              "5",
+              "5",
+              "626,535",
+              "405",
+              " "
+            ],
+            "count": 1321
+          }
+        ],
         "error": null,
         "url": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date=20261218&selectType=ALL",
         "selected_date": "20261218",
