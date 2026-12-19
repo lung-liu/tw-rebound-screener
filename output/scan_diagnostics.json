@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-18T23:31:52+08:00",
+  "generated_at_taipei": "2026-12-19T16:51:18+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -25,56 +25,38 @@
   },
   "institutional_data": {
     "twse_t86": {
-      "available": true,
-      "count": 15516,
-      "fields": [
-        "證券代號",
-        "證券名稱",
-        "外陸資買進股數(不含外資自營商)",
-        "外陸資賣出股數(不含外資自營商)",
-        "外陸資買賣超股數(不含外資自營商)",
-        "外資自營商買進股數",
-        "外資自營商賣出股數",
-        "外資自營商買賣超股數",
-        "投信買進股數",
-        "投信賣出股數",
-        "投信買賣超股數",
-        "自營商買賣超股數",
-        "自營商買進股數(自行買賣)",
-        "自營商賣出股數(自行買賣)",
-        "自營商買賣超股數(自行買賣)",
-        "自營商買進股數(避險)",
-        "自營商賣出股數(避險)",
-        "自營商買賣超股數(避險)",
-        "三大法人買賣超股數"
-      ],
-      "sample": [
-        "00631L",
-        "元大台灣50正2   ",
-        "95,332,200",
-        "74,885,100",
-        "20,447,100",
-        "0",
-        "0",
-        "0",
-        "0",
-        "0",
-        "0",
-        "106,435,102",
-        "0",
-        "499,000",
-        "-499,000",
-        "143,565,350",
-        "36,631,248",
-        "106,934,102",
-        "126,882,202"
-      ],
-      "error": "OK"
-    },
-    "tpex_3insti_daily_trading": {
       "available": false,
       "count": 0,
-      "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
+      "fields": [],
+      "sample": null,
+      "error": "很抱歉，沒有符合條件的資料!"
+    },
+    "tpex_3insti_daily_trading": {
+      "available": true,
+      "count": 882,
+      "sample": {
+        "Date": "1151218",
+        "SecuritiesCompanyCode": "00411A",
+        "CompanyName": "主動統一前沿科技",
+        "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Buy": "998000",
+        " Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Sell": "450000",
+        "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Difference": "548000",
+        "Foreign Dealers-Total Buy": "0",
+        "Foreign Dealers-TotalSell": "0",
+        "ForeignDealers-Difference": "0",
+        "ForeignInvestorsIncludeMainlandAreaInvestors-TotalBuy": "998000",
+        "ForeignInvestorsIncludeMainlandAreaInvestors-TotalSell": "450000",
+        "ForeignInvestorsInclude MainlandAreaInvestors-Difference": "548000",
+        "SecuritiesInvestmentTrustCompanies-TotalBuy": "0",
+        "SecuritiesInvestmentTrustCompanies-TotalSell": "0",
+        "SecuritiesInvestmentTrustCompanies-Difference": "0",
+        "Dealers-TotalBuy": "2650344",
+        "Dealers-TotalSell": "494599",
+        "Dealers-Difference": "2155745",
+        "Dealers -TotalSell": "494599",
+        "TotalDifference": "2703745"
+      },
+      "error": null
     }
   },
   "margin_data": {
@@ -110,8 +92,8 @@
   "data_completeness": {
     "price_history": "available",
     "market_index": "available",
-    "twse_institutional": "available",
-    "tpex_institutional": "unavailable",
+    "twse_institutional": "unavailable",
+    "tpex_institutional": "available",
     "tpex_margin": "available",
     "fundamentals": "not_yet_integrated",
     "event_risk": "not_yet_integrated",
