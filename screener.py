@@ -187,7 +187,7 @@ def fetch_rows(url):
 def rowmap(rows):
     out={}
     for x in rows:
-        code=next((x.get(k) for k in ("Code","SecuritiesCompanyCode","公司代號","證券代號") if x.get(k)),None)
+        code=next((x.get(k) for k in ("Code","SecuritiesCompanyCode","公司代號","證券代號","股票代號") if x.get(k)),None)
         if code: out[str(code).strip().zfill(4)]=x
     return out
 
@@ -198,6 +198,25 @@ def getnum(x):
 def first(row,keys):
     return next((row[k] for k in keys if row.get(k) not in (None,"","--")),None)
 
+def fetch_twse_latest(endpoint, max_calendar_days=14):
+    # TWSE daily reports return no rows on weekends/holidays. Walk backward
+    # until the latest available trading-day payload is found.
+    tz=timezone(timedelta(hours=8))
+    today=datetime.now(tz).date()
+    attempts=[]
+    for offset in range(max_calendar_days+1):
+        day=today-timedelta(days=offset)
+        date_text=day.strftime("%Y%m%d")
+        url=f"https://www.twse.com.tw/rwd/zh/{endpoint}?response=json&date={date_text}&selectType=ALL"
+        rows,meta=fetch_rows(url)
+        attempts.append({"date":date_text,"count":len(rows),"error":meta.get("error")})
+        if rows:
+            meta["selected_date"]=date_text
+            meta["attempts"]=attempts
+            return rows,meta
+    return [],{"available":False,"count":0,"error":"近14日找不到有資料的交易日",
+               "attempts":attempts,"url":endpoint}
+
 def fetch_extra_data():
     urls={
       "twse_revenue":"https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -206,13 +225,13 @@ def fetch_extra_data():
       "tpex_eps":"https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap14_O",
       "twse_news":"https://openapi.twse.com.tw/v1/opendata/t187ap04_L",
       "tpex_news":"https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O",
-      "twse_inst":"https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date="+datetime.now(timezone(timedelta(hours=8))).strftime("%Y%m%d")+"&selectType=ALL",
       "tpex_inst":"https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading",
-      "twse_margin":"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date="+datetime.now(timezone(timedelta(hours=8))).strftime("%Y%m%d")+"&selectType=ALL",
       "tpex_margin":"https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
     }
     raw={}; diag={}
     for k,u in urls.items(): raw[k],diag[k]=fetch_rows(u)
+    raw["twse_inst"],diag["twse_inst"]=fetch_twse_latest("fund/T86")
+    raw["twse_margin"],diag["twse_margin"]=fetch_twse_latest("marginTrading/MI_MARGN")
     return raw,diag
 
 def merge_extra(results,raw):
