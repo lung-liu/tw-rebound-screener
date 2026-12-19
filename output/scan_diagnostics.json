@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-19T20:41:17+08:00",
+  "generated_at_taipei": "2026-12-19T20:43:22+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -9,11 +9,11 @@
   },
   "statistics": {
     "universe": 178,
-    "downloaded": 177,
-    "download_missing": 1,
+    "downloaded": 178,
+    "download_missing": 0,
     "liquidity_rejected": 10,
     "condition_rejected": 135,
-    "qualified_before_top_n": 32
+    "qualified_before_top_n": 33
   },
   "market_above_ma5": true,
   "market_index": {
@@ -34,7 +34,7 @@
       "tpex_inst": 882,
       "tpex_margin": 930,
       "twse_inst": 15516,
-      "twse_margin": 0
+      "twse_margin": 1321
     },
     "feeds": {
       "twse_revenue": {
