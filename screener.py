@@ -172,7 +172,13 @@ def market_ok():
 def fetch_rows(url):
     try:
         r=S.get(url,timeout=35); r.raise_for_status(); d=r.json()
-        if isinstance(d,dict): d=d.get("data",d.get("aaData",[]))
+        if isinstance(d,dict):
+            fields=d.get("fields",[])
+            rows=d.get("data",d.get("aaData",[]))
+            if isinstance(rows,list) and rows and isinstance(rows[0],list) and fields:
+                d=[dict(zip(fields,row)) for row in rows]
+            else:
+                d=rows
         if not isinstance(d,list): raise ValueError("非列表JSON")
         return d,{"available":bool(d),"count":len(d),"error":None,"url":url}
     except Exception as e:
@@ -228,7 +234,7 @@ def merge_extra(results,raw):
         x["融券餘額"]=getnum(first(mg,["ShortSaleBalance","融券今日餘額"]))
         x["重大訊息資料筆數"]=1 if c in news else 0
         x["官方資料對應狀態"]="逐股資料已對應" if any(z is not None for z in [x["月營收年增率(%)"],x["EPS資料"],x["外資買賣超"],x["投信買賣超"],x["自營商買賣超"],x["融資餘額"],x["融券餘額"]]) else "逐股資料缺漏"
-    return {k:len(v) for k,v in maps.items()},diag
+    return {k:len(v) for k,v in maps.items()}
 
 
 def main():
@@ -255,7 +261,7 @@ def main():
             results.append(result)
         time.sleep(.25)
     raw_extra,extra_diag=fetch_extra_data()
-    matched,extra_diag=merge_extra(results,raw_extra)
+    matched=merge_extra(results,raw_extra)
     stats["qualified_before_top_n"]=len(results)
     cols=["股票代號","股票名稱","市場","P_v2總分(100分)","P_v2評分狀態","市場產業(15)","基本面與下跌原因(15)","法人籌碼(20)","價量結構(25)","技術指標(10)","風險報酬與執行(15)","技術反彈分數(10分制)","月營收年增率(%)","EPS資料","外資買賣超","投信買賣超","自營商買賣超","融資餘額","融券餘額","重大訊息資料筆數","官方資料對應狀態","入選原因","資料日期","進場參考(收盤參考非即時)","停損參考(需人工確認)","目標1參考","目標2參考",
           "收盤","MA5","MA10","MA20","BIAS20(%)","RSI6","量比","近3日漲跌(%)","5日均成交額(萬)","20日均成交額(億)"]
