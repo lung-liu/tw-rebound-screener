@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-19T20:39:17+08:00",
+  "generated_at_taipei": "2026-12-19T20:41:17+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -9,11 +9,11 @@
   },
   "statistics": {
     "universe": 178,
-    "downloaded": 178,
-    "download_missing": 0,
+    "downloaded": 177,
+    "download_missing": 1,
     "liquidity_rejected": 10,
     "condition_rejected": 135,
-    "qualified_before_top_n": 33
+    "qualified_before_top_n": 32
   },
   "market_above_ma5": true,
   "market_index": {
@@ -40,54 +40,202 @@
       "twse_revenue": {
         "available": true,
         "count": 1090,
+        "sample": {
+          "出表日期": "1151217",
+          "資料年月": "11511",
+          "公司代號": "1101",
+          "公司名稱": "台泥",
+          "產業別": "水泥工業",
+          "營業收入-當月營收": "13955298",
+          "營業收入-上月營收": "16357176",
+          "營業收入-去年當月營收": "13121753",
+          "營業收入-上月比較增減(%)": "-14.683940553063684",
+          "營業收入-去年同月增減(%)": "6.352390568546748",
+          "累計營業收入-當月累計營收": "143360999",
+          "累計營業收入-去年累計營收": "136442298",
+          "累計營業收入-前期比較增減(%)": "5.070788971906644",
+          "備註": "-"
+        },
         "error": null,
         "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
       },
       "tpex_revenue": {
         "available": true,
         "count": 900,
+        "sample": {
+          "出表日期": "1151217",
+          "資料年月": "11511",
+          "公司代號": "1240",
+          "公司名稱": "茂生農經",
+          "產業別": "農業科技",
+          "營業收入-當月營收": "261171",
+          "營業收入-上月營收": "227988",
+          "營業收入-去年當月營收": "222573",
+          "營業收入-上月比較增減(%)": "14.554713405968736",
+          "營業收入-去年同月增減(%)": "17.341726085374237",
+          "累計營業收入-當月累計營收": "2706887",
+          "累計營業收入-去年累計營收": "2502872",
+          "累計營業收入-前期比較增減(%)": "8.151235860243752",
+          "備註": "-"
+        },
         "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"
       },
       "twse_eps": {
         "available": true,
         "count": 1092,
+        "sample": {
+          "出表日期": "1151219",
+          "年度": "115",
+          "季別": "3",
+          "公司代號": "1101",
+          "公司名稱": "臺灣水泥股份有限公司",
+          "產業別": "水泥工業",
+          "基本每股盈餘(元)": "0.63",
+          "普通股每股面額": "新台幣                 10.0000元",
+          "營業收入": "112522875.00",
+          "營業利益": "9571599.00",
+          "營業外收入及支出": "1895749.00",
+          "稅後淨利": "7921300.00"
+        },
         "error": null,
         "url": "https://openapi.twse.com.tw/v1/opendata/t187ap14_L"
       },
       "tpex_eps": {
         "available": true,
         "count": 903,
+        "sample": {
+          "Date": "1151219",
+          "Year": "115",
+          "季別": "3",
+          "SecuritiesCompanyCode": "1240",
+          "CompanyName": "茂生農經股份有限公司",
+          "產業別": "農業科技",
+          "基本每股盈餘": "3.63",
+          "普通股每股面額": "新台幣                 10.0000元",
+          "營業收入": "2217728.00",
+          "營業利益": "127449.00",
+          "營業外收入及支出": "68666.00",
+          "稅後淨利": "169037.00"
+        },
         "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap14_O"
       },
       "twse_news": {
         "available": true,
         "count": 199,
+        "sample": {
+          "出表日期": "1151219",
+          "發言日期": "1151218",
+          "發言時間": "75742",
+          "公司代號": "4590",
+          "公司名稱": "富田-創",
+          "主旨 ": "本公司受邀參加證交所舉辦之創新板公司法人說明會",
+          "符合條款": "第12款",
+          "事實發生日": "1151221",
+          "說明": "符合條款第四條第XX款：12\r\n事實發生日：115/12/21\r\n1.召開法人說明會之日期：115/12/21\r\n2.召開法人說明會之時間：15 時 10 分 \r\n3.召開法人說明會之地點：臺灣證券交易所(101大樓)1樓資訊展示中心 (台北市信義區信義路五段7號)\r\n4.法人說明會擇要訊息：本公司受邀參加臺灣證券交易所舉辦之創新板公司法人說明會，說明本公司營運概況及未來展望。\r\n5.其他應敘明事項：無\r\n完整財務業務資訊請至公開資訊觀測站之法人說明會一覽表或法說會項目下查閱。"
+        },
         "error": null,
         "url": "https://openapi.twse.com.tw/v1/opendata/t187ap04_L"
       },
       "tpex_news": {
         "available": true,
         "count": 87,
+        "sample": {
+          "Date": "1151219",
+          "發言日期": "1151218",
+          "發言時間": "70002",
+          "SecuritiesCompanyCode": "3489",
+          "CompanyName": "長耀地產",
+          "主旨": "公告本公司名稱由「森寶開發股份有限公司」更名為 \r\n「長耀地產投資股份有限公司」，公告期間：\r\n115年11月4日至116年2月3日",
+          "符合條款": "第53款",
+          "事實發生日": "1151103",
+          "說明": "1.事實發生日：民國115年11月03日\r\n2.公司名稱：長耀地產投資股份有限公司(原名：森寶開發股份有限公司)\r\n3.與公司關係(請輸入本公司或子公司)：本公司\r\n4.相互持股比例：不適用\r\n5.發生緣由：\r\n(1)公司名稱變更核准日期/事實發生日：民國115年11月03日\r\n(2)公司名稱變更核准文號：經授商字第11530159830號\r\n(3)更名案股東會決議通過日期：民國115年09月29日\r\n(4)變更前公司名稱：森寶開發股份有限公司\r\n(5)變更後公司名稱：長耀地產投資股份有限公司\r\n(6)變更前公司簡稱：森寶\r\n(7)變更後公司簡稱：長耀地產\r\n6.因應措施：無\r\n7.其他應敘明事項：(1)本公司於115年11月4日取得經濟部核准變更登記函。 \r\n(2)本公司股票簡稱變動為「長耀地產」，股票代號未變動仍為「3489」。\r\n(3)本公司英文名稱變更為「Ever Glory Real Estate Investment Co., Ltd.」 \r\n(4)有關本公司更名全面換發有價證券等相關事宜，俟日期確定後，另行公告。\r\n(5)依據「財團法人中華民國證券櫃檯買賣中心證券商營業處所買賣有價證券業務規\r\n則」第九條之一規定，連續公告三個月。"
+        },
         "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O"
       },
       "tpex_inst": {
         "available": true,
         "count": 882,
+        "sample": {
+          "Date": "1151218",
+          "SecuritiesCompanyCode": "00411A",
+          "CompanyName": "主動統一前沿科技",
+          "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Buy": "998000",
+          " Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Sell": "450000",
+          "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Difference": "548000",
+          "Foreign Dealers-Total Buy": "0",
+          "Foreign Dealers-TotalSell": "0",
+          "ForeignDealers-Difference": "0",
+          "ForeignInvestorsIncludeMainlandAreaInvestors-TotalBuy": "998000",
+          "ForeignInvestorsIncludeMainlandAreaInvestors-TotalSell": "450000",
+          "ForeignInvestorsInclude MainlandAreaInvestors-Difference": "548000",
+          "SecuritiesInvestmentTrustCompanies-TotalBuy": "0",
+          "SecuritiesInvestmentTrustCompanies-TotalSell": "0",
+          "SecuritiesInvestmentTrustCompanies-Difference": "0",
+          "Dealers-TotalBuy": "2650344",
+          "Dealers-TotalSell": "494599",
+          "Dealers-Difference": "2155745",
+          "Dealers -TotalSell": "494599",
+          "TotalDifference": "2703745"
+        },
         "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading"
       },
       "tpex_margin": {
         "available": true,
         "count": 930,
+        "sample": {
+          "Date": "1151218",
+          "SecuritiesCompanyCode": "00411A",
+          "CompanyName": "主動統一前沿科技",
+          "MarginPurchaseBalancePreviousDay": "24253",
+          "MarginPurchase": "283",
+          "MarginSales": "166",
+          "CashRedemption": "100",
+          "MarginPurchaseBalance": "24270",
+          "MarginPurchaseBalanceBelongSecuritiesFinanceEnterprise": "99",
+          "MarginPurchaseUtilizationRate": "20.45",
+          "MarginPurchaseQuota": "118644",
+          "ShortSaleBalancePreviousDay": "2",
+          "ShortSale": "0",
+          "ShortConvering": "0",
+          "StockRedemption": "0",
+          "ShortSaleBalance": "2",
+          "ShortSaleBalanceBelongSecuritiesFinanceEnterprise": "0",
+          "ShortSaleUtilizationRate": "0.0",
+          "ShortSaleQuota": "118644",
+          "Offsetting": "0",
+          "Note": ""
+        },
         "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
       },
       "twse_inst": {
         "available": true,
         "count": 15516,
+        "sample": {
+          "證券代號": "00631L",
+          "證券名稱": "元大台灣50正2   ",
+          "外陸資買進股數(不含外資自營商)": "95,332,200",
+          "外陸資賣出股數(不含外資自營商)": "74,885,100",
+          "外陸資買賣超股數(不含外資自營商)": "20,447,100",
+          "外資自營商買進股數": "0",
+          "外資自營商賣出股數": "0",
+          "外資自營商買賣超股數": "0",
+          "投信買進股數": "0",
+          "投信賣出股數": "0",
+          "投信買賣超股數": "0",
+          "自營商買賣超股數": "106,435,102",
+          "自營商買進股數(自行買賣)": "0",
+          "自營商賣出股數(自行買賣)": "499,000",
+          "自營商買賣超股數(自行買賣)": "-499,000",
+          "自營商買進股數(避險)": "143,565,350",
+          "自營商賣出股數(避險)": "36,631,248",
+          "自營商買賣超股數(避險)": "106,934,102",
+          "三大法人買賣超股數": "126,882,202"
+        },
         "error": null,
         "url": "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=20261218&selectType=ALL",
         "selected_date": "20261218",
@@ -107,6 +255,19 @@
       "twse_margin": {
         "available": true,
         "count": 1321,
+        "sample": {
+          "代號": "00400A",
+          "名稱": "主動國泰動能高息",
+          "買進": "0",
+          "賣出": "0",
+          "現金償還": "7",
+          "前日餘額": "5",
+          "今日餘額": "5",
+          "次一營業日限額": "626,535",
+          "現券償還": "0",
+          "資券互抵": "405",
+          "註記": " "
+        },
         "error": null,
         "url": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date=20261218&selectType=ALL",
         "selected_date": "20261218",
