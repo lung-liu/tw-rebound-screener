@@ -172,23 +172,27 @@ def market_ok():
 def fetch_rows(url):
     try:
         r=S.get(url,timeout=35); r.raise_for_status(); d=r.json()
+        table_debug=[]
         if isinstance(d,dict):
             fields=d.get("fields",[])
             rows=d.get("data",d.get("aaData",[]))
-            # MI_MARGN may wrap the stock-level table inside "tables".
+            # MI_MARGN wraps separate margin/short tables; retain their names.
             if not rows and isinstance(d.get("tables"),list):
-                for table in d["tables"]:
+                chosen=None
+                for ti,table in enumerate(d["tables"]):
                     tf=table.get("fields",[]) if isinstance(table,dict) else []
                     tr=table.get("data",[]) if isinstance(table,dict) else []
+                    title=table.get("title",table.get("name",table.get("表名",""))) if isinstance(table,dict) else ""
+                    table_debug.append({"index":ti,"title":title,"fields":tf,"sample":tr[0] if tr else None,"count":len(tr)})
                     if tf and tr and any(str(row[0]).strip().isdigit() and len(str(row[0]).strip())==4 for row in tr if row):
-                        fields,rows=tf,tr
-                        break
+                        if chosen is None: chosen=(tf,tr)
+                if chosen: fields,rows=chosen
             if isinstance(rows,list) and rows and isinstance(rows[0],list) and fields:
                 d=[dict(zip(fields,row)) for row in rows]
             else:
                 d=rows
         if not isinstance(d,list): raise ValueError("非列表JSON")
-        return d,{"available":bool(d),"count":len(d),"sample":d[0] if d else None,"error":None,"url":url}
+        return d,{"available":bool(d),"count":len(d),"sample":d[0] if d else None,"tables_debug":table_debug or None,"error":None,"url":url}
     except Exception as e:
         return [],{"available":False,"count":0,"error":str(e),"url":url}
 
