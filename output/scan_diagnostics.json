@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-19T16:51:18+08:00",
+  "generated_at_taipei": "2026-12-19T20:20:08+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -23,70 +23,80 @@
     "ma5": 37340.27,
     "error": null
   },
-  "institutional_data": {
-    "twse_t86": {
-      "available": false,
-      "count": 0,
-      "fields": [],
-      "sample": null,
-      "error": "很抱歉，沒有符合條件的資料!"
+  "official_extra_data": {
+    "matched_rows": {
+      "twse_revenue": 1090,
+      "tpex_revenue": 900,
+      "twse_eps": 1092,
+      "tpex_eps": 903,
+      "twse_news": 106,
+      "tpex_news": 65,
+      "twse_inst": 0,
+      "tpex_inst": 882,
+      "twse_margin": 0,
+      "tpex_margin": 930
     },
-    "tpex_3insti_daily_trading": {
-      "available": true,
-      "count": 882,
-      "sample": {
-        "Date": "1151218",
-        "SecuritiesCompanyCode": "00411A",
-        "CompanyName": "主動統一前沿科技",
-        "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Buy": "998000",
-        " Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Sell": "450000",
-        "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Difference": "548000",
-        "Foreign Dealers-Total Buy": "0",
-        "Foreign Dealers-TotalSell": "0",
-        "ForeignDealers-Difference": "0",
-        "ForeignInvestorsIncludeMainlandAreaInvestors-TotalBuy": "998000",
-        "ForeignInvestorsIncludeMainlandAreaInvestors-TotalSell": "450000",
-        "ForeignInvestorsInclude MainlandAreaInvestors-Difference": "548000",
-        "SecuritiesInvestmentTrustCompanies-TotalBuy": "0",
-        "SecuritiesInvestmentTrustCompanies-TotalSell": "0",
-        "SecuritiesInvestmentTrustCompanies-Difference": "0",
-        "Dealers-TotalBuy": "2650344",
-        "Dealers-TotalSell": "494599",
-        "Dealers-Difference": "2155745",
-        "Dealers -TotalSell": "494599",
-        "TotalDifference": "2703745"
+    "feeds": {
+      "twse_revenue": {
+        "available": true,
+        "count": 1090,
+        "error": null,
+        "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
       },
-      "error": null
-    }
-  },
-  "margin_data": {
-    "tpex_mainboard_margin_balance": {
-      "available": true,
-      "count": 930,
-      "sample": {
-        "Date": "1151218",
-        "SecuritiesCompanyCode": "00411A",
-        "CompanyName": "主動統一前沿科技",
-        "MarginPurchaseBalancePreviousDay": "24253",
-        "MarginPurchase": "283",
-        "MarginSales": "166",
-        "CashRedemption": "100",
-        "MarginPurchaseBalance": "24270",
-        "MarginPurchaseBalanceBelongSecuritiesFinanceEnterprise": "99",
-        "MarginPurchaseUtilizationRate": "20.45",
-        "MarginPurchaseQuota": "118644",
-        "ShortSaleBalancePreviousDay": "2",
-        "ShortSale": "0",
-        "ShortConvering": "0",
-        "StockRedemption": "0",
-        "ShortSaleBalance": "2",
-        "ShortSaleBalanceBelongSecuritiesFinanceEnterprise": "0",
-        "ShortSaleUtilizationRate": "0.0",
-        "ShortSaleQuota": "118644",
-        "Offsetting": "0",
-        "Note": ""
+      "tpex_revenue": {
+        "available": true,
+        "count": 900,
+        "error": null,
+        "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"
       },
-      "error": null
+      "twse_eps": {
+        "available": true,
+        "count": 1092,
+        "error": null,
+        "url": "https://openapi.twse.com.tw/v1/opendata/t187ap14_L"
+      },
+      "tpex_eps": {
+        "available": true,
+        "count": 903,
+        "error": null,
+        "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap14_O"
+      },
+      "twse_news": {
+        "available": true,
+        "count": 199,
+        "error": null,
+        "url": "https://openapi.twse.com.tw/v1/opendata/t187ap04_L"
+      },
+      "tpex_news": {
+        "available": true,
+        "count": 87,
+        "error": null,
+        "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O"
+      },
+      "twse_inst": {
+        "available": false,
+        "count": 0,
+        "error": null,
+        "url": "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=20261219&selectType=ALL"
+      },
+      "tpex_inst": {
+        "available": true,
+        "count": 882,
+        "error": null,
+        "url": "https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading"
+      },
+      "twse_margin": {
+        "available": false,
+        "count": 0,
+        "error": null,
+        "url": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date=20261219&selectType=ALL"
+      },
+      "tpex_margin": {
+        "available": true,
+        "count": 930,
+        "error": null,
+        "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
+      }
     }
   },
   "data_completeness": {
@@ -95,8 +105,8 @@
     "twse_institutional": "unavailable",
     "tpex_institutional": "available",
     "tpex_margin": "available",
-    "fundamentals": "not_yet_integrated",
-    "event_risk": "not_yet_integrated",
+    "fundamentals": "official revenue/EPS feeds connected; verify per-stock coverage",
+    "event_risk": "announcement feed connected; semantic risk classification pending",
     "futures_positioning": "not_yet_integrated"
   },
   "stock_pool": "data/stock_pool.csv (178 unique codes; whitelist only)",
@@ -111,7 +121,7 @@
       "technical": 10,
       "risk_reward_execution": 15
     },
-    "current_status": "尚未完成完整P v2.0；僅技術指標10分可計算，其餘五項因逐股資料/事件與執行條件尚未整合而留白，P_v2總分刻意留空，不以缺值當0分或假裝完整評分已完成。"
+    "current_status": "已接入官方月營收、EPS、重大訊息、三大法人及融資融券資料並逐股合併；仍未完成歷史籌碼、事件語意判讀、期貨及完整產業/風險報酬評分，因此總分留白，不冒充完整P v2.0。"
   },
   "output_policy": "輸出股池內全部合格標的，不截斷前30檔。",
   "message": "P v2.0正式制度滿分100分：市場產業15、基本面與下跌原因15、法人籌碼20、價量結構25、技術指標10、風險報酬與執行15。當前僅技術10分可計算；未取得的逐股資料不得臆測，故總分留白、不可據此下單。完整整合尚未完成。零檔需檢查資料取得與篩選淘汰統計。"
