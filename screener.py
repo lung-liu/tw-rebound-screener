@@ -175,6 +175,14 @@ def fetch_rows(url):
         if isinstance(d,dict):
             fields=d.get("fields",[])
             rows=d.get("data",d.get("aaData",[]))
+            # MI_MARGN may wrap the stock-level table inside "tables".
+            if not rows and isinstance(d.get("tables"),list):
+                for table in d["tables"]:
+                    tf=table.get("fields",[]) if isinstance(table,dict) else []
+                    tr=table.get("data",[]) if isinstance(table,dict) else []
+                    if tf and tr and any(str(row[0]).strip().isdigit() and len(str(row[0]).strip())==4 for row in tr if row):
+                        fields,rows=tf,tr
+                        break
             if isinstance(rows,list) and rows and isinstance(rows[0],list) and fields:
                 d=[dict(zip(fields,row)) for row in rows]
             else:
@@ -246,11 +254,11 @@ def merge_extra(results,raw):
         it=inst.get(c,{}); mg=margin.get(c,{})
         x["月營收年增率(%)"]=getnum(first(rv,["營業收入-去年同月增減(%)","營業收入－去年同月增減(%)"]))
         x["EPS資料"]=getnum(first(ep,["基本每股盈餘(元)","每股盈餘","EPS"]))
-        x["外資買賣超"]=getnum(first(it,["ForeignInvestorDifference","ForeignInvestorsIncludeMainlandAreaInvestors-Difference","Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Difference"]))
-        x["投信買賣超"]=getnum(first(it,["InvestmentTrustDifference","SecuritiesInvestmentTrustCompanies-Difference"]))
-        x["自營商買賣超"]=getnum(first(it,["DealerDifference","Dealers-Difference"]))
-        x["融資餘額"]=getnum(first(mg,["MarginPurchaseBalance","融資今日餘額"]))
-        x["融券餘額"]=getnum(first(mg,["ShortSaleBalance","融券今日餘額"]))
+        x["外資買賣超"]=getnum(first(it,["外陸資買賣超股數(不含外資自營商)","ForeignInvestorDifference","ForeignInvestorsIncludeMainlandAreaInvestors-Difference"]))
+        x["投信買賣超"]=getnum(first(it,["投信買賣超股數","InvestmentTrustDifference","SecuritiesInvestmentTrustCompanies-Difference"]))
+        x["自營商買賣超"]=getnum(first(it,["自營商買賣超股數","DealerDifference","Dealers-Difference"]))
+        x["融資餘額"]=getnum(first(mg,["融資今日餘額","MarginPurchaseBalance"]))
+        x["融券餘額"]=getnum(first(mg,["融券今日餘額","ShortSaleBalance"]))
         x["重大訊息資料筆數"]=1 if c in news else 0
         x["官方資料對應狀態"]="逐股資料已對應" if any(z is not None for z in [x["月營收年增率(%)"],x["EPS資料"],x["外資買賣超"],x["投信買賣超"],x["自營商買賣超"],x["融資餘額"],x["融券餘額"]]) else "逐股資料缺漏"
     return {k:len(v) for k,v in maps.items()}
