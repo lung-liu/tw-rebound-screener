@@ -254,6 +254,8 @@ def main():
                            "市場":"上市" if sym.endswith(".TW") else "上櫃"})
             results.append(result)
         time.sleep(.25)
+    raw_extra,extra_diag=fetch_extra_data()
+    matched,extra_diag=merge_extra(results,raw_extra)
     stats["qualified_before_top_n"]=len(results)
     cols=["股票代號","股票名稱","市場","P_v2總分(100分)","P_v2評分狀態","市場產業(15)","基本面與下跌原因(15)","法人籌碼(20)","價量結構(25)","技術指標(10)","風險報酬與執行(15)","技術反彈分數(10分制)","月營收年增率(%)","EPS資料","外資買賣超","投信買賣超","自營商買賣超","融資餘額","融券餘額","重大訊息資料筆數","官方資料對應狀態","入選原因","資料日期","進場參考(收盤參考非即時)","停損參考(需人工確認)","目標1參考","目標2參考",
           "收盤","MA5","MA10","MA20","BIAS20(%)","RSI6","量比","近3日漲跌(%)","5日均成交額(萬)","20日均成交額(億)"]
