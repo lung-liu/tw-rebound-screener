@@ -184,11 +184,21 @@ def fetch_rows(url):
                     tr=table.get("data",[]) if isinstance(table,dict) else []
                     title=table.get("title",table.get("name",table.get("表名",""))) if isinstance(table,dict) else ""
                     table_debug.append({"index":ti,"title":title,"fields":tf,"sample":tr[0] if tr else None,"count":len(tr)})
-                    if tf and tr and any(str(row[0]).strip().isdigit() and len(str(row[0]).strip())==4 for row in tr if row):
-                        if chosen is None: chosen=(tf,tr)
+                    if "marginTrading/MI_MARGN" in url and ti==1:
+                        chosen=(tf,tr)
+                    elif tf and tr and any(str(row[0]).strip().isdigit() and len(str(row[0]).strip())==4 for row in tr if row) and chosen is None:
+                        chosen=(tf,tr)
                 if chosen: fields,rows=chosen
             if isinstance(rows,list) and rows and isinstance(rows[0],list) and fields:
-                d=[dict(zip(fields,row)) for row in rows]
+                if "marginTrading/MI_MARGN" in url:
+                    d=[]
+                    for row in rows:
+                        if len(row)>=13:
+                            d.append({"代號":row[0],"名稱":row[1],
+                                      "融資前日餘額":row[5],"融資今日餘額":row[6],
+                                      "融券前日餘額":row[11],"融券今日餘額":row[12]})
+                else:
+                    d=[dict(zip(fields,row)) for row in rows]
             else:
                 d=rows
         if not isinstance(d,list): raise ValueError("非列表JSON")
