@@ -221,3 +221,5 @@ def main():
     elif not results:print("本次沒有股票通過篩選；請查看診斷統計。")
 
 if __name__=="__main__":main()
+
+# Manual scan trigger: 2026-12-19 user-requested fresh run.
