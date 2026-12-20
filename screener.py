@@ -366,7 +366,7 @@ def main():
           "收盤","MA5","MA10","MA20","BIAS20(%)","RSI6","量比","近3日漲跌(%)","5日均成交額(萬)","20日均成交額(億)"]
     out=pd.DataFrame(results)
     if out.empty:out=pd.DataFrame(columns=cols)
-    else:out=out.sort_values("技術反彈分數(10分制)",ascending=False).head(TOP_N).reindex(columns=cols)
+    else:out=out.sort_values("P_v2總分(100分)",ascending=False,na_position="last").head(TOP_N).reindex(columns=cols)
     twse_t86=fetch_api_snapshot('https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date='+datetime.now(timezone(timedelta(hours=8))).strftime('%Y%m%d')+'&selectType=ALL')
     tpex_inst=fetch_api_snapshot('https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading')
     tpex_margin=fetch_api_snapshot('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance')
