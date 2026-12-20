@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-20T20:14:13+08:00",
+  "generated_at_taipei": "2026-12-21T03:51:58+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -250,6 +250,11 @@
         "selected_date": "20261218",
         "attempts": [
           {
+            "date": "20261221",
+            "count": 0,
+            "error": null
+          },
+          {
             "date": "20261220",
             "count": 0,
             "error": null
@@ -346,6 +351,11 @@
         "selected_date": "20261218",
         "attempts": [
           {
+            "date": "20261221",
+            "count": 0,
+            "error": null
+          },
+          {
             "date": "20261220",
             "count": 0,
             "error": null
@@ -386,8 +396,8 @@
       "technical": 10,
       "risk_reward_execution": 15
     },
-    "current_status": "代理資料動態分數，並列出代理資料可用權重；不可視為完整P v2.0分數。原始制度的硬性否決與分類門檻尚未實作。"
+    "current_status": "正式P_v2總分暫不計算；缺少必要資料及硬性否決證據一律標示無法判定，不列正式合格。另提供代理參考分數供研究排序。"
   },
   "output_policy": "輸出股池內全部合格標的，不截斷前30檔。",
-  "message": "目前為代理資料動態分數：市場指數、月營收、單日法人及價量技術代理項目按實際可用資料計分；代理資料可用權重與覆蓋率另列。完整P v2.0尚缺產業相對強弱、EPS/TTM品質、下跌原因、5/10日法人、融資融券變化、公告語意、期貨籌碼及原制度硬性否決/分類門檻，不可直接作為買進訊號。"
+  "message": "正式P_v2總分暫不計算。缺少產業相對強弱、EPS/TTM品質、實際下跌原因、5/10日法人累計、融資融券變化、公告語意風險、期貨籌碼、第一壓力位及硬性否決證據時，一律標示無法判定並排除正式合格名單。代理參考分數僅供研究排序，不能作為買進訊號。"
 }
