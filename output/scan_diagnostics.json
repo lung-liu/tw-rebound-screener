@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-20T19:54:02+08:00",
+  "generated_at_taipei": "2026-12-20T19:56:32+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
