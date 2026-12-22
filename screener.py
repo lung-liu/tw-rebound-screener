@@ -361,7 +361,7 @@ def score_pv2(results, market):
         flow_scores=[]
         for v in flow_values:
             if v is not None and np.isfinite(v):
-                flow_scores.append(10 if v>0 else 0 if v<0 else 5)
+                flow_scores.append(20 if v>0 else 0 if v<0 else 10)
         if flow_scores:
             available+=20*len(flow_scores)/3
             val=sum(flow_scores)/len(flow_scores)*len(flow_scores)/3
