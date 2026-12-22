@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-22T16:26:24+08:00",
+  "generated_at_taipei": "2026-12-22T21:02:46+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -26,15 +26,15 @@
   "official_extra_data": {
     "matched_rows": {
       "twse_revenue": 1090,
-      "tpex_revenue": 900,
+      "tpex_revenue": 0,
       "twse_eps": 1091,
       "tpex_eps": 903,
       "twse_news": 81,
       "tpex_news": 62,
       "tpex_inst": 869,
-      "tpex_margin": 930,
-      "twse_inst": 15609,
-      "twse_margin": 1320
+      "tpex_margin": 0,
+      "twse_inst": 15612,
+      "twse_margin": 1321
     },
     "feeds": {
       "twse_revenue": {
@@ -61,26 +61,9 @@
         "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
       },
       "tpex_revenue": {
-        "available": true,
-        "count": 900,
-        "sample": {
-          "出表日期": "1151217",
-          "資料年月": "11511",
-          "公司代號": "1240",
-          "公司名稱": "茂生農經",
-          "產業別": "農業科技",
-          "營業收入-當月營收": "261171",
-          "營業收入-上月營收": "227988",
-          "營業收入-去年當月營收": "222573",
-          "營業收入-上月比較增減(%)": "14.554713405968736",
-          "營業收入-去年同月增減(%)": "17.341726085374237",
-          "累計營業收入-當月累計營收": "2706887",
-          "累計營業收入-去年累計營收": "2502872",
-          "累計營業收入-前期比較增減(%)": "8.151235860243752",
-          "備註": "-"
-        },
-        "tables_debug": null,
-        "error": null,
+        "available": false,
+        "count": 0,
+        "error": "Response ended prematurely",
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"
       },
       "twse_eps": {
@@ -191,38 +174,14 @@
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading"
       },
       "tpex_margin": {
-        "available": true,
-        "count": 930,
-        "sample": {
-          "Date": "1151221",
-          "SecuritiesCompanyCode": "00411A",
-          "CompanyName": "主動統一前沿科技",
-          "MarginPurchaseBalancePreviousDay": "24270",
-          "MarginPurchase": "1362",
-          "MarginSales": "75",
-          "CashRedemption": "0",
-          "MarginPurchaseBalance": "25557",
-          "MarginPurchaseBalanceBelongSecuritiesFinanceEnterprise": "99",
-          "MarginPurchaseUtilizationRate": "21.49",
-          "MarginPurchaseQuota": "118894",
-          "ShortSaleBalancePreviousDay": "2",
-          "ShortSale": "9",
-          "ShortConvering": "1",
-          "StockRedemption": "0",
-          "ShortSaleBalance": "10",
-          "ShortSaleBalanceBelongSecuritiesFinanceEnterprise": "0",
-          "ShortSaleUtilizationRate": "0.0",
-          "ShortSaleQuota": "118894",
-          "Offsetting": "0",
-          "Note": ""
-        },
-        "tables_debug": null,
-        "error": null,
+        "available": false,
+        "count": 0,
+        "error": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out.",
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
       },
       "twse_inst": {
         "available": true,
-        "count": 15609,
+        "count": 15612,
         "sample": {
           "證券代號": "00981A",
           "證券名稱": "主動統一台股增長",
@@ -251,26 +210,115 @@
         "attempts": [
           {
             "date": "20261222",
-            "count": 15609,
+            "count": 15612,
             "error": null
           }
         ]
       },
+      "twse_inst_history": {
+        "available": true,
+        "trading_dates": [
+          "20261209",
+          "20261210",
+          "20261211",
+          "20261214",
+          "20261215",
+          "20261216",
+          "20261217",
+          "20261218",
+          "20261221",
+          "20261222"
+        ],
+        "day_count": 10,
+        "attempts": [
+          {
+            "date": "20261222",
+            "count": 15612,
+            "error": null
+          },
+          {
+            "date": "20261221",
+            "count": 15394,
+            "error": null
+          },
+          {
+            "date": "20261220",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261219",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261218",
+            "count": 15516,
+            "error": null
+          },
+          {
+            "date": "20261217",
+            "count": 16423,
+            "error": null
+          },
+          {
+            "date": "20261216",
+            "count": 15095,
+            "error": null
+          },
+          {
+            "date": "20261215",
+            "count": 12423,
+            "error": null
+          },
+          {
+            "date": "20261214",
+            "count": 12435,
+            "error": null
+          },
+          {
+            "date": "20261213",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261212",
+            "count": 0,
+            "error": null
+          },
+          {
+            "date": "20261211",
+            "count": 12955,
+            "error": null
+          },
+          {
+            "date": "20261210",
+            "count": 13715,
+            "error": null
+          },
+          {
+            "date": "20261209",
+            "count": 13835,
+            "error": null
+          }
+        ],
+        "complete_10_days": true
+      },
       "twse_margin": {
         "available": true,
-        "count": 1320,
+        "count": 1321,
         "sample": {
           "代號": "00400A",
           "名稱": "主動國泰動能高息",
-          "融資前日餘額": "12,538",
-          "融資今日餘額": "13,069",
+          "融資前日餘額": "13,069",
+          "融資今日餘額": "12,824",
           "融券前日餘額": "5",
           "融券今日餘額": "5"
         },
         "tables_debug": [
           {
             "index": 0,
-            "title": "115年12月21日 信用交易統計",
+            "title": "115年12月22日 信用交易統計",
             "fields": [
               "項目",
               "買進",
@@ -281,17 +329,17 @@
             ],
             "sample": [
               "融資(交易單位)",
-              "282,260",
-              "284,124",
-              "7,439",
-              "8,474,049",
-              "8,464,746"
+              "299,735",
+              "251,449",
+              "9,395",
+              "8,464,743",
+              "8,503,634"
             ],
             "count": 3
           },
           {
             "index": 1,
-            "title": "115年12月21日 融資融券彙總 (全部)",
+            "title": "115年12月22日 融資融券彙總 (全部)",
             "fields": [
               "代號",
               "名稱",
@@ -313,36 +361,31 @@
             "sample": [
               "00400A",
               "主動國泰動能高息",
-              "1,034",
-              "503",
+              "522",
+              "767",
               "0",
-              "12,538",
               "13,069",
-              "626,535",
+              "12,824",
+              "624,660",
               "0",
               "0",
               "0",
               "5",
               "5",
-              "626,535",
-              "11",
+              "624,660",
+              "0",
               " "
             ],
-            "count": 1320
+            "count": 1321
           }
         ],
         "error": null,
-        "url": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date=20261221&selectType=ALL",
-        "selected_date": "20261221",
+        "url": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date=20261222&selectType=ALL",
+        "selected_date": "20261222",
         "attempts": [
           {
             "date": "20261222",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261221",
-            "count": 1320,
+            "count": 1321,
             "error": null
           }
         ]
@@ -353,8 +396,8 @@
     "price_history": "available",
     "market_index": "available",
     "twse_institutional": "available",
-    "tpex_institutional": "available",
-    "tpex_margin": "available",
+    "tpex_institutional": "unavailable",
+    "tpex_margin": "unavailable",
     "fundamentals": "official revenue/EPS feeds connected; verify per-stock coverage",
     "event_risk": "announcement feed connected; semantic risk classification pending",
     "futures_positioning": "not_yet_integrated"
