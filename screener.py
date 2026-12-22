@@ -249,6 +249,25 @@ def fetch_twse_latest(endpoint, max_calendar_days=14):
     return [],{"available":False,"count":0,"error":"近14日找不到有資料的交易日",
                "attempts":attempts,"url":endpoint}
 
+def fetch_twse_inst_history(max_calendar_days=24, trading_days=10):
+    # Collect the latest 10 actual TWSE trading-day T86 reports.
+    tz=timezone(timedelta(hours=8))
+    day=datetime.now(tz).date()
+    daily=[]; attempts=[]
+    for offset in range(max_calendar_days+1):
+        date_text=(day-timedelta(days=offset)).strftime("%Y%m%d")
+        url=f"https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date={date_text}&selectType=ALL"
+        rows,meta=fetch_rows(url)
+        attempts.append({"date":date_text,"count":len(rows),"error":meta.get("error")})
+        if rows:
+            daily.append((date_text,rows))
+            if len(daily)>=trading_days: break
+        time.sleep(.08)
+    daily=list(reversed(daily))
+    return daily,{"available":bool(daily),"trading_dates":[d for d,_ in daily],
+                  "day_count":len(daily),"attempts":attempts,
+                  "complete_10_days":len(daily)>=trading_days}
+
 def fetch_extra_data():
     urls={
       "twse_revenue":"https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -263,8 +282,45 @@ def fetch_extra_data():
     raw={}; diag={}
     for k,u in urls.items(): raw[k],diag[k]=fetch_rows(u)
     raw["twse_inst"],diag["twse_inst"]=fetch_twse_latest("fund/T86")
+    raw["twse_inst_history"],diag["twse_inst_history"]=fetch_twse_inst_history()
     raw["twse_margin"],diag["twse_margin"]=fetch_twse_latest("marginTrading/MI_MARGN")
     return raw,diag
+
+def merge_extra(results,raw):
+    maps={k:rowmap(v) for k,v in raw.items() if isinstance(v,list)}
+    rev=maps.get("twse_revenue",{})|maps.get("tpex_revenue",{})
+    eps=maps.get("twse_eps",{})|maps.get("tpex_eps",{})
+    inst=maps.get("twse_inst",{})|maps.get("tpex_inst",{})
+    margin=maps.get("twse_margin",{})|maps.get("tpex_margin",{})
+    news=maps.get("twse_news",{})|maps.get("tpex_news",{})
+    history=raw.get("twse_inst_history",[])
+    foreign_key=["外陸資買賣超股數(不含外資自營商)","外陸資買賣超股數","ForeignInvestorDifference","ForeignInvestorsIncludeMainlandAreaInvestors-Difference"]
+    for x in results:
+        c=x["股票代號"]; rv=rev.get(c,{}); ep=eps.get(c,{})
+        it=inst.get(c,{}); mg=margin.get(c,{})
+        x["月營收年增率(%)"]=getnum(first(rv,["營業收入-去年同月增減(%)","營業收入－去年同月增減(%)"]))
+        x["EPS資料"]=getnum(first(ep,["基本每股盈餘(元)","每股盈餘","EPS"]))
+        f1=getnum(first(it,foreign_key))
+        x["外資1日買賣超(張)"]=f1/1000 if f1 is not None else None
+        daily_values=[]
+        for date_text,rows in history:
+            row=rowmap(rows).get(c)
+            value=getnum(first(row or {},foreign_key))
+            if value is not None: daily_values.append((date_text,value/1000))
+        x["外資5日資料筆數"]=len(daily_values[-5:])
+        x["外資10日資料筆數"]=len(daily_values[-10:])
+        x["外資5日買賣超(張)"]=round(sum(v for _,v in daily_values[-5:]),2) if len(daily_values)>=5 else None
+        x["外資10日買賣超(張)"]=round(sum(v for _,v in daily_values[-10:]),2) if len(daily_values)>=10 else None
+        x["外資累計資料日期"]= "、".join(d for d,_ in daily_values[-10:])
+        x["外資5日狀態"]="完整" if len(daily_values)>=5 else "資料不足"
+        x["外資10日狀態"]="完整" if len(daily_values)>=10 else "資料不足"
+        x["投信買賣超(張)"]=getnum(first(it,["投信買賣超股數","InvestmentTrustDifference","SecuritiesInvestmentTrustCompanies-Difference"]))
+        x["自營商買賣超(張)"]=getnum(first(it,["自營商買賣超股數","DealerDifference","Dealers-Difference"]))
+        x["融資餘額"]=getnum(first(mg,["融資今日餘額","MarginPurchaseBalance"]))
+        x["融券餘額"]=getnum(first(mg,["融券今日餘額","ShortSaleBalance"]))
+        x["重大訊息資料筆數"]=1 if c in news else 0
+        x["官方資料對應狀態"]="逐股資料已對應" if any(z is not None for z in [x["月營收年增率(%)"],x["EPS資料"],f1,x["投信買賣超(張)"],x["自營商買賣超(張)"],x["融資餘額"],x["融券餘額"]]) else "逐股資料缺漏"
+    return {k:len(v) for k,v in maps.items()}
 
 def merge_extra(results,raw):
     maps={k:rowmap(v) for k,v in raw.items()}
@@ -290,22 +346,26 @@ def merge_extra(results,raw):
 
 
 def score_pv2(results, market):
-    # Proxy score is for research ordering only; never call it the formal P v2 score.
-    missing="產業相對強弱、EPS/TTM品質、實際下跌原因、5/10日法人累計、融資融券變化、重大訊息語意風險、期貨籌碼、第一壓力位、原制度硬性否決與分類門檻"
+    # Proxy score only; unavailable institutional windows are excluded, never treated as zero.
+    missing="產業相對強弱、EPS/TTM品質、實際下跌原因、融資融券變化、公告語意風險、期貨籌碼、第一壓力位、原制度硬性否決與分類門檻"
     for x in results:
         earned=0.0; available=0.0
-        parts={"市場環境代理(15)":None,"月營收代理(15)":None,"單日法人籌碼(20)":None,"價量結構(25)":None,"技術指標(10)":None,"風險報酬與執行(15)":None}
+        parts={"市場環境代理(15)":None,"月營收代理(15)":None,"外資1/5/10日籌碼代理(20)":None,"價量結構(25)":None,"技術指標(10)":None,"風險報酬與執行(15)":None}
         if market.get("above_ma5") is not None:
             available+=15; parts["市場環境代理(15)"]=15 if market["above_ma5"] else 0; earned+=parts["市場環境代理(15)"]
         rev=x.get("月營收年增率(%)")
         if rev is not None and np.isfinite(rev):
             available+=15; val=15 if rev>=20 else 12 if rev>=10 else 9 if rev>=0 else 5 if rev>=-10 else 0
             parts["月營收代理(15)"]=val; earned+=val
-        flows=[v for v in [x.get("外資買賣超"),x.get("投信買賣超"),x.get("自營商買賣超")] if v is not None and np.isfinite(v)]
-        if flows:
-            available+=20*len(flows)/3; pos=sum(v>0 for v in flows); neg=sum(v<0 for v in flows)
-            val=(20 if pos>=2 and neg==0 else 15 if pos>neg else 8 if pos==neg else 2)*len(flows)/3
-            parts["單日法人籌碼(20)"]=round(val,2); earned+=val
+        flow_values=[x.get("外資1日買賣超(張)"),x.get("外資5日買賣超(張)"),x.get("外資10日買賣超(張)")]
+        flow_scores=[]
+        for v in flow_values:
+            if v is not None and np.isfinite(v):
+                flow_scores.append(10 if v>0 else 0 if v<0 else 5)
+        if flow_scores:
+            available+=20*len(flow_scores)/3
+            val=sum(flow_scores)/len(flow_scores)*len(flow_scores)/3
+            parts["外資1/5/10日籌碼代理(20)"]=round(val,2); earned+=val
         pva=pve=0.0
         bias=x.get("BIAS20(%)")
         if bias is not None and np.isfinite(bias): pva+=8; pve+=8 if -8<=bias<=-2 else 5 if bias < -8 else 2 if bias<0 else 0
@@ -362,7 +422,7 @@ def main():
     market=fetch_market_index()
     score_pv2(results,market)
     stats["qualified_before_top_n"]=len(results)
-    cols=["股票代號","股票名稱","市場","P_v2總分(100分)","代理參考分數(非P_v2)","正式P_v2硬性否決狀態","正式P_v2分類門檻狀態","正式P_v2資格","P_v2評分狀態","代理資料可用權重","代理資料覆蓋率(%)","市場環境代理(15)","月營收代理(15)","單日法人籌碼(20)","價量結構(25)","技術指標(10)","風險報酬與執行(15)","技術反彈分數(10分制)","月營收年增率(%)","EPS資料","外資買賣超","投信買賣超","自營商買賣超","融資餘額","融券餘額","重大訊息資料筆數","官方資料對應狀態","完整P_v2尚缺項目","入選原因","資料日期","進場參考(收盤參考非即時)","停損參考(需人工確認)","目標1參考","目標2參考",
+    cols=["股票代號","股票名稱","市場","P_v2總分(100分)","代理參考分數(非P_v2)","正式P_v2硬性否決狀態","正式P_v2分類門檻狀態","正式P_v2資格","P_v2評分狀態","代理資料可用權重","代理資料覆蓋率(%)","市場環境代理(15)","月營收代理(15)","外資1/5/10日籌碼代理(20)","價量結構(25)","技術指標(10)","風險報酬與執行(15)","技術反彈分數(10分制)","月營收年增率(%)","EPS資料","外資1日買賣超(張)","外資5日買賣超(張)","外資10日買賣超(張)","外資5日資料筆數","外資10日資料筆數","外資5日狀態","外資10日狀態","外資累計資料日期","投信買賣超(張)","自營商買賣超(張)","融資餘額","融券餘額","重大訊息資料筆數","官方資料對應狀態","完整P_v2尚缺項目","入選原因","資料日期","進場參考(收盤參考非即時)","停損參考(需人工確認)","目標1參考","目標2參考",
           "收盤","MA5","MA10","MA20","BIAS20(%)","RSI6","量比","近3日漲跌(%)","5日均成交額(萬)","20日均成交額(億)"]
     out=pd.DataFrame(results)
     if out.empty:out=pd.DataFrame(columns=cols)
