@@ -322,29 +322,6 @@ def merge_extra(results,raw):
         x["官方資料對應狀態"]="逐股資料已對應" if any(z is not None for z in [x["月營收年增率(%)"],x["EPS資料"],f1,x["投信買賣超(張)"],x["自營商買賣超(張)"],x["融資餘額"],x["融券餘額"]]) else "逐股資料缺漏"
     return {k:len(v) for k,v in maps.items()}
 
-def merge_extra(results,raw):
-    maps={k:rowmap(v) for k,v in raw.items()}
-    rev=maps["twse_revenue"]|maps["tpex_revenue"]
-    eps=maps["twse_eps"]|maps["tpex_eps"]
-    inst=maps["twse_inst"]|maps["tpex_inst"]
-    margin=maps["twse_margin"]|maps["tpex_margin"]
-    news=maps["twse_news"]|maps["tpex_news"]
-    for x in results:
-        c=x["股票代號"]; rv=rev.get(c,{}); ep=eps.get(c,{})
-        it=inst.get(c,{}); mg=margin.get(c,{})
-        x["月營收年增率(%)"]=getnum(first(rv,["營業收入-去年同月增減(%)","營業收入－去年同月增減(%)"]))
-        x["EPS資料"]=getnum(first(ep,["基本每股盈餘(元)","每股盈餘","EPS"]))
-        x["外資買賣超"]=getnum(first(it,["外陸資買賣超股數(不含外資自營商)","ForeignInvestorDifference","ForeignInvestorsIncludeMainlandAreaInvestors-Difference"]))
-        x["投信買賣超"]=getnum(first(it,["投信買賣超股數","InvestmentTrustDifference","SecuritiesInvestmentTrustCompanies-Difference"]))
-        x["自營商買賣超"]=getnum(first(it,["自營商買賣超股數","DealerDifference","Dealers-Difference"]))
-        x["融資餘額"]=getnum(first(mg,["融資今日餘額","MarginPurchaseBalance"]))
-        x["融券餘額"]=getnum(first(mg,["融券今日餘額","ShortSaleBalance"]))
-        x["重大訊息資料筆數"]=1 if c in news else 0
-        x["官方資料對應狀態"]="逐股資料已對應" if any(z is not None for z in [x["月營收年增率(%)"],x["EPS資料"],x["外資買賣超"],x["投信買賣超"],x["自營商買賣超"],x["融資餘額"],x["融券餘額"]]) else "逐股資料缺漏"
-    return {k:len(v) for k,v in maps.items()}
-
-
-
 def score_pv2(results, market):
     # Proxy score only; unavailable institutional windows are excluded, never treated as zero.
     missing="產業相對強弱、EPS/TTM品質、實際下跌原因、融資融券變化、公告語意風險、期貨籌碼、第一壓力位、原制度硬性否決與分類門檻"
