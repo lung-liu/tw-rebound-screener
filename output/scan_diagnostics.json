@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-22T21:24:52+08:00",
+  "generated_at_taipei": "2026-12-22T23:03:34+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -26,7 +26,7 @@
   "official_extra_data": {
     "matched_rows": {
       "twse_revenue": 1090,
-      "tpex_revenue": 0,
+      "tpex_revenue": 900,
       "twse_eps": 1091,
       "tpex_eps": 903,
       "twse_news": 81,
@@ -61,9 +61,26 @@
         "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
       },
       "tpex_revenue": {
-        "available": false,
-        "count": 0,
-        "error": "525 Server Error: <none> for url: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
+        "available": true,
+        "count": 900,
+        "sample": {
+          "出表日期": "1151217",
+          "資料年月": "11511",
+          "公司代號": "1240",
+          "公司名稱": "茂生農經",
+          "產業別": "農業科技",
+          "營業收入-當月營收": "261171",
+          "營業收入-上月營收": "227988",
+          "營業收入-去年當月營收": "222573",
+          "營業收入-上月比較增減(%)": "14.554713405968736",
+          "營業收入-去年同月增減(%)": "17.341726085374237",
+          "累計營業收入-當月累計營收": "2706887",
+          "累計營業收入-去年累計營收": "2502872",
+          "累計營業收入-前期比較增減(%)": "8.151235860243752",
+          "備註": "-"
+        },
+        "tables_debug": null,
+        "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"
       },
       "twse_eps": {
@@ -154,25 +171,25 @@
         "available": true,
         "count": 930,
         "sample": {
-          "Date": "1151221",
+          "Date": "1151222",
           "SecuritiesCompanyCode": "00411A",
           "CompanyName": "主動統一前沿科技",
-          "MarginPurchaseBalancePreviousDay": "24270",
-          "MarginPurchase": "1362",
-          "MarginSales": "75",
+          "MarginPurchaseBalancePreviousDay": "25557",
+          "MarginPurchase": "990",
+          "MarginSales": "391",
           "CashRedemption": "0",
-          "MarginPurchaseBalance": "25557",
+          "MarginPurchaseBalance": "26156",
           "MarginPurchaseBalanceBelongSecuritiesFinanceEnterprise": "99",
-          "MarginPurchaseUtilizationRate": "21.49",
-          "MarginPurchaseQuota": "118894",
-          "ShortSaleBalancePreviousDay": "2",
-          "ShortSale": "9",
-          "ShortConvering": "1",
+          "MarginPurchaseUtilizationRate": "21.9",
+          "MarginPurchaseQuota": "119394",
+          "ShortSaleBalancePreviousDay": "10",
+          "ShortSale": "0",
+          "ShortConvering": "9",
           "StockRedemption": "0",
-          "ShortSaleBalance": "10",
+          "ShortSaleBalance": "1",
           "ShortSaleBalanceBelongSecuritiesFinanceEnterprise": "0",
           "ShortSaleUtilizationRate": "0.0",
-          "ShortSaleQuota": "118894",
+          "ShortSaleQuota": "119394",
           "Offsetting": "0",
           "Note": ""
         },
@@ -398,7 +415,7 @@
     "market_index": "available",
     "twse_institutional": "available",
     "tpex_institutional": "available",
-    "tpex_margin": "unavailable",
+    "tpex_margin": "available",
     "fundamentals": "official revenue/EPS feeds connected; verify per-stock coverage",
     "event_risk": "announcement feed connected; semantic risk classification pending",
     "futures_positioning": "not_yet_integrated"
