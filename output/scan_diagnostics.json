@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-21T16:36:16+08:00",
+  "generated_at_taipei": "2026-12-22T16:26:24+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -11,30 +11,30 @@
     "universe": 178,
     "downloaded": 178,
     "download_missing": 0,
-    "liquidity_rejected": 11,
-    "condition_rejected": 134,
-    "qualified_before_top_n": 33
+    "liquidity_rejected": 13,
+    "condition_rejected": 148,
+    "qualified_before_top_n": 17
   },
   "market_above_ma5": true,
   "market_index": {
     "above_ma5": true,
-    "date": "2026-12-21",
-    "close": 39520.69,
-    "ma5": 37838.78,
+    "date": "2026-12-22",
+    "close": 38667.49,
+    "ma5": 38351.86,
     "error": null
   },
   "official_extra_data": {
     "matched_rows": {
       "twse_revenue": 1090,
       "tpex_revenue": 900,
-      "twse_eps": 1092,
+      "twse_eps": 1091,
       "tpex_eps": 903,
-      "twse_news": 7,
-      "tpex_news": 3,
-      "tpex_inst": 891,
+      "twse_news": 81,
+      "tpex_news": 62,
+      "tpex_inst": 869,
       "tpex_margin": 930,
-      "twse_inst": 15516,
-      "twse_margin": 1321
+      "twse_inst": 15609,
+      "twse_margin": 1320
     },
     "feeds": {
       "twse_revenue": {
@@ -85,9 +85,9 @@
       },
       "twse_eps": {
         "available": true,
-        "count": 1092,
+        "count": 1091,
         "sample": {
-          "出表日期": "1151221",
+          "出表日期": "1151222",
           "年度": "115",
           "季別": "3",
           "公司代號": "1101",
@@ -108,7 +108,7 @@
         "available": true,
         "count": 903,
         "sample": {
-          "Date": "1151221",
+          "Date": "1151222",
           "Year": "115",
           "季別": "3",
           "SecuritiesCompanyCode": "1240",
@@ -127,17 +127,17 @@
       },
       "twse_news": {
         "available": true,
-        "count": 7,
+        "count": 111,
         "sample": {
-          "出表日期": "1151221",
-          "發言日期": "1151220",
-          "發言時間": "145716",
-          "公司代號": "2884",
-          "公司名稱": "玉山金",
-          "主旨 ": "玉山金控公告完成股份轉換案使玉山投信成為100%\r\n持股子公司",
-          "符合條款": "第51款",
+          "出表日期": "1151222",
+          "發言日期": "1151221",
+          "發言時間": "65008",
+          "公司代號": "2882",
+          "公司名稱": "國泰金",
+          "主旨 ": "代子公司國泰世華銀行公告網路服務疑似遭受駭客攻擊",
+          "符合條款": "第26款",
           "事實發生日": "1151220",
-          "說明": "1.事實發生日:115/12/20\n2.公司名稱:玉山金融控股股份有限公司\n3.與公司關係(請輸入本公司或子公司):本公司\n4.相互持股比例:不適用\n5.發生緣由:\n本公司前已公告股份轉換基準日為115/12/20。\n本股份轉換案業經金管會115/12/14金管銀控字第1150245286號函核准，\n並於今日完成股份轉換，玉山投信成為本公司100%持股子公司。\n6.因應措施:無\n7.其他應敘明事項(若事件發生或決議之主體係屬公開發行以上公司，本則重大訊息同時\n  符合證券交易法施行細則第7條第9款所定對股東權益或證券價格有重大影響之事項):\n本案股款交割日為115/12/30。"
+          "說明": "1.事實發生日:115/12/20\n2.發生緣由:本公司部分網路服務遭駭客攻擊，經評估對公司營運不受影響。\n3.處理過程:本行偵測到網路銀行與智能助理阿發服務遭到駭客攻擊，本行已成功　\n阻擋並暫停網路銀行網頁版與智能助理阿發個人化服務，同時已委請外部第三方\n資訊安全技術公司及專家進行資訊安全事故調查，後續依程序向主管機關通報。\n4.預計可能損失或影響:無客戶資產損失及個資外洩等情事，本公司將積極會同\n技術專家協助調查，公司營運及資訊安全不受影響。\n5.可能獲得保險理賠之金額:不適用\n6.改善情形及未來因應措施:本公司將偕同顧問檢視資安防護措施，持續升級資安\n防護機制，確保資訊安全。\n7.其他應敘明事項:無"
         },
         "tables_debug": null,
         "error": null,
@@ -145,11 +145,11 @@
       },
       "tpex_news": {
         "available": true,
-        "count": 3,
+        "count": 87,
         "sample": {
-          "Date": "1151221",
-          "發言日期": "1151220",
-          "發言時間": "70003",
+          "Date": "1151222",
+          "發言日期": "1151221",
+          "發言時間": "70002",
           "SecuritiesCompanyCode": "3489",
           "CompanyName": "長耀地產",
           "主旨": "公告本公司名稱由「森寶開發股份有限公司」更名為 \r\n「長耀地產投資股份有限公司」，公告期間：\r\n115年11月4日至116年2月3日",
@@ -163,28 +163,28 @@
       },
       "tpex_inst": {
         "available": true,
-        "count": 891,
+        "count": 869,
         "sample": {
-          "Date": "1151221",
+          "Date": "1151222",
           "SecuritiesCompanyCode": "00411A",
           "CompanyName": "主動統一前沿科技",
-          "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Buy": "1358000",
-          " Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Sell": "468000",
-          "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Difference": "890000",
+          "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Buy": "1283000",
+          " Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Sell": "1704000",
+          "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Difference": "-421000",
           "Foreign Dealers-Total Buy": "0",
           "Foreign Dealers-TotalSell": "0",
           "ForeignDealers-Difference": "0",
-          "ForeignInvestorsIncludeMainlandAreaInvestors-TotalBuy": "1358000",
-          "ForeignInvestorsIncludeMainlandAreaInvestors-TotalSell": "468000",
-          "ForeignInvestorsInclude MainlandAreaInvestors-Difference": "890000",
+          "ForeignInvestorsIncludeMainlandAreaInvestors-TotalBuy": "1283000",
+          "ForeignInvestorsIncludeMainlandAreaInvestors-TotalSell": "1704000",
+          "ForeignInvestorsInclude MainlandAreaInvestors-Difference": "-421000",
           "SecuritiesInvestmentTrustCompanies-TotalBuy": "0",
           "SecuritiesInvestmentTrustCompanies-TotalSell": "0",
           "SecuritiesInvestmentTrustCompanies-Difference": "0",
-          "Dealers-TotalBuy": "607440",
-          "Dealers-TotalSell": "3533049",
-          "Dealers-Difference": "-2925609",
-          "Dealers -TotalSell": "3533049",
-          "TotalDifference": "-2035609"
+          "Dealers-TotalBuy": "6618122",
+          "Dealers-TotalSell": "3279834",
+          "Dealers-Difference": "3338288",
+          "Dealers -TotalSell": "3279834",
+          "TotalDifference": "2917288"
         },
         "tables_debug": null,
         "error": null,
@@ -194,25 +194,25 @@
         "available": true,
         "count": 930,
         "sample": {
-          "Date": "1151218",
+          "Date": "1151221",
           "SecuritiesCompanyCode": "00411A",
           "CompanyName": "主動統一前沿科技",
-          "MarginPurchaseBalancePreviousDay": "24253",
-          "MarginPurchase": "283",
-          "MarginSales": "166",
-          "CashRedemption": "100",
-          "MarginPurchaseBalance": "24270",
+          "MarginPurchaseBalancePreviousDay": "24270",
+          "MarginPurchase": "1362",
+          "MarginSales": "75",
+          "CashRedemption": "0",
+          "MarginPurchaseBalance": "25557",
           "MarginPurchaseBalanceBelongSecuritiesFinanceEnterprise": "99",
-          "MarginPurchaseUtilizationRate": "20.45",
-          "MarginPurchaseQuota": "118644",
+          "MarginPurchaseUtilizationRate": "21.49",
+          "MarginPurchaseQuota": "118894",
           "ShortSaleBalancePreviousDay": "2",
-          "ShortSale": "0",
-          "ShortConvering": "0",
+          "ShortSale": "9",
+          "ShortConvering": "1",
           "StockRedemption": "0",
-          "ShortSaleBalance": "2",
+          "ShortSaleBalance": "10",
           "ShortSaleBalanceBelongSecuritiesFinanceEnterprise": "0",
           "ShortSaleUtilizationRate": "0.0",
-          "ShortSaleQuota": "118644",
+          "ShortSaleQuota": "118894",
           "Offsetting": "0",
           "Note": ""
         },
@@ -222,70 +222,55 @@
       },
       "twse_inst": {
         "available": true,
-        "count": 15516,
+        "count": 15609,
         "sample": {
-          "證券代號": "00631L",
-          "證券名稱": "元大台灣50正2   ",
-          "外陸資買進股數(不含外資自營商)": "95,332,200",
-          "外陸資賣出股數(不含外資自營商)": "74,885,100",
-          "外陸資買賣超股數(不含外資自營商)": "20,447,100",
+          "證券代號": "00981A",
+          "證券名稱": "主動統一台股增長",
+          "外陸資買進股數(不含外資自營商)": "78,245,454",
+          "外陸資賣出股數(不含外資自營商)": "52,146,100",
+          "外陸資買賣超股數(不含外資自營商)": "26,099,354",
           "外資自營商買進股數": "0",
           "外資自營商賣出股數": "0",
           "外資自營商買賣超股數": "0",
           "投信買進股數": "0",
           "投信賣出股數": "0",
           "投信買賣超股數": "0",
-          "自營商買賣超股數": "106,435,102",
-          "自營商買進股數(自行買賣)": "0",
-          "自營商賣出股數(自行買賣)": "499,000",
-          "自營商買賣超股數(自行買賣)": "-499,000",
-          "自營商買進股數(避險)": "143,565,350",
-          "自營商賣出股數(避險)": "36,631,248",
-          "自營商買賣超股數(避險)": "106,934,102",
-          "三大法人買賣超股數": "126,882,202"
+          "自營商買賣超股數": "-4,704,071",
+          "自營商買進股數(自行買賣)": "3,575,000",
+          "自營商賣出股數(自行買賣)": "6,186,000",
+          "自營商買賣超股數(自行買賣)": "-2,611,000",
+          "自營商買進股數(避險)": "18,547,848",
+          "自營商賣出股數(避險)": "20,640,919",
+          "自營商買賣超股數(避險)": "-2,093,071",
+          "三大法人買賣超股數": "21,395,283"
         },
         "tables_debug": null,
         "error": null,
-        "url": "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=20261218&selectType=ALL",
-        "selected_date": "20261218",
+        "url": "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=20261222&selectType=ALL",
+        "selected_date": "20261222",
         "attempts": [
           {
-            "date": "20261221",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261220",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261219",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261218",
-            "count": 15516,
+            "date": "20261222",
+            "count": 15609,
             "error": null
           }
         ]
       },
       "twse_margin": {
         "available": true,
-        "count": 1321,
+        "count": 1320,
         "sample": {
           "代號": "00400A",
           "名稱": "主動國泰動能高息",
-          "融資前日餘額": "14,209",
-          "融資今日餘額": "12,536",
+          "融資前日餘額": "12,538",
+          "融資今日餘額": "13,069",
           "融券前日餘額": "5",
           "融券今日餘額": "5"
         },
         "tables_debug": [
           {
             "index": 0,
-            "title": "115年12月18日 信用交易統計",
+            "title": "115年12月21日 信用交易統計",
             "fields": [
               "項目",
               "買進",
@@ -296,17 +281,17 @@
             ],
             "sample": [
               "融資(交易單位)",
-              "337,843",
-              "380,785",
-              "13,996",
-              "8,530,791",
-              "8,473,853"
+              "282,260",
+              "284,124",
+              "7,439",
+              "8,474,049",
+              "8,464,746"
             ],
             "count": 3
           },
           {
             "index": 1,
-            "title": "115年12月18日 融資融券彙總 (全部)",
+            "title": "115年12月21日 融資融券彙總 (全部)",
             "fields": [
               "代號",
               "名稱",
@@ -328,11 +313,11 @@
             "sample": [
               "00400A",
               "主動國泰動能高息",
-              "181",
-              "1,847",
-              "7",
-              "14,209",
-              "12,536",
+              "1,034",
+              "503",
+              "0",
+              "12,538",
+              "13,069",
               "626,535",
               "0",
               "0",
@@ -340,34 +325,24 @@
               "5",
               "5",
               "626,535",
-              "405",
+              "11",
               " "
             ],
-            "count": 1321
+            "count": 1320
           }
         ],
         "error": null,
-        "url": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date=20261218&selectType=ALL",
-        "selected_date": "20261218",
+        "url": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date=20261221&selectType=ALL",
+        "selected_date": "20261221",
         "attempts": [
           {
+            "date": "20261222",
+            "count": 0,
+            "error": null
+          },
+          {
             "date": "20261221",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261220",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261219",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261218",
-            "count": 1321,
+            "count": 1320,
             "error": null
           }
         ]
@@ -377,7 +352,7 @@
   "data_completeness": {
     "price_history": "available",
     "market_index": "available",
-    "twse_institutional": "unavailable",
+    "twse_institutional": "available",
     "tpex_institutional": "available",
     "tpex_margin": "available",
     "fundamentals": "official revenue/EPS feeds connected; verify per-stock coverage",
