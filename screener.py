@@ -316,7 +316,7 @@ def merge_extra(results,raw):
         x["外資5日買賣超(張)"]=round(sum(v for _,v in last5),2) if valid5 else None
         x["外資10日買賣超(張)"]=round(sum(v for _,v in last10),2) if valid10 else None
         x["外資累計資料日期"]= "、".join(d for d,_ in last10) if x.get("市場")=="上市" else ""
-        x[x["外資5日狀態"]=("完整" if valid5 else "資料不足") if x.get("市場")=="上市" else "上櫃歷史序列未整合"
+        x["外資5日狀態"]=("完整" if valid5 else "資料不足") if x.get("市場")=="上市" else "上櫃歷史序列未整合"
         x["外資10日狀態"]=("完整" if valid10 else "資料不足") if x.get("市場")=="上市" else "上櫃歷史序列未整合"
         x["投信買賣超(張)"]=(getnum(first(it,["投信買賣超股數","InvestmentTrustDifference","SecuritiesInvestmentTrustCompanies-Difference"]))/1000 if getnum(first(it,["投信買賣超股數","InvestmentTrustDifference","SecuritiesInvestmentTrustCompanies-Difference"])) is not None else None)
         x["自營商買賣超(張)"]=(getnum(first(it,["自營商買賣超股數","DealerDifference","Dealers-Difference"]))/1000 if getnum(first(it,["自營商買賣超股數","DealerDifference","Dealers-Difference"])) is not None else None)
