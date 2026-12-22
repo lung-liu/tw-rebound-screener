@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-22T21:02:46+08:00",
+  "generated_at_taipei": "2026-12-22T21:24:52+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -31,8 +31,8 @@
       "tpex_eps": 903,
       "twse_news": 81,
       "tpex_news": 62,
-      "tpex_inst": 869,
-      "tpex_margin": 0,
+      "tpex_inst": 0,
+      "tpex_margin": 930,
       "twse_inst": 15612,
       "twse_margin": 1321
     },
@@ -63,7 +63,7 @@
       "tpex_revenue": {
         "available": false,
         "count": 0,
-        "error": "Response ended prematurely",
+        "error": "525 Server Error: <none> for url: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"
       },
       "twse_eps": {
@@ -145,38 +145,39 @@
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O"
       },
       "tpex_inst": {
-        "available": true,
-        "count": 869,
-        "sample": {
-          "Date": "1151222",
-          "SecuritiesCompanyCode": "00411A",
-          "CompanyName": "主動統一前沿科技",
-          "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Buy": "1283000",
-          " Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Sell": "1704000",
-          "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Difference": "-421000",
-          "Foreign Dealers-Total Buy": "0",
-          "Foreign Dealers-TotalSell": "0",
-          "ForeignDealers-Difference": "0",
-          "ForeignInvestorsIncludeMainlandAreaInvestors-TotalBuy": "1283000",
-          "ForeignInvestorsIncludeMainlandAreaInvestors-TotalSell": "1704000",
-          "ForeignInvestorsInclude MainlandAreaInvestors-Difference": "-421000",
-          "SecuritiesInvestmentTrustCompanies-TotalBuy": "0",
-          "SecuritiesInvestmentTrustCompanies-TotalSell": "0",
-          "SecuritiesInvestmentTrustCompanies-Difference": "0",
-          "Dealers-TotalBuy": "6618122",
-          "Dealers-TotalSell": "3279834",
-          "Dealers-Difference": "3338288",
-          "Dealers -TotalSell": "3279834",
-          "TotalDifference": "2917288"
-        },
-        "tables_debug": null,
-        "error": null,
-        "url": "https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading"
-      },
-      "tpex_margin": {
         "available": false,
         "count": 0,
         "error": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out.",
+        "url": "https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading"
+      },
+      "tpex_margin": {
+        "available": true,
+        "count": 930,
+        "sample": {
+          "Date": "1151221",
+          "SecuritiesCompanyCode": "00411A",
+          "CompanyName": "主動統一前沿科技",
+          "MarginPurchaseBalancePreviousDay": "24270",
+          "MarginPurchase": "1362",
+          "MarginSales": "75",
+          "CashRedemption": "0",
+          "MarginPurchaseBalance": "25557",
+          "MarginPurchaseBalanceBelongSecuritiesFinanceEnterprise": "99",
+          "MarginPurchaseUtilizationRate": "21.49",
+          "MarginPurchaseQuota": "118894",
+          "ShortSaleBalancePreviousDay": "2",
+          "ShortSale": "9",
+          "ShortConvering": "1",
+          "StockRedemption": "0",
+          "ShortSaleBalance": "10",
+          "ShortSaleBalanceBelongSecuritiesFinanceEnterprise": "0",
+          "ShortSaleUtilizationRate": "0.0",
+          "ShortSaleQuota": "118894",
+          "Offsetting": "0",
+          "Note": ""
+        },
+        "tables_debug": null,
+        "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
       },
       "twse_inst": {
@@ -396,7 +397,7 @@
     "price_history": "available",
     "market_index": "available",
     "twse_institutional": "available",
-    "tpex_institutional": "unavailable",
+    "tpex_institutional": "available",
     "tpex_margin": "unavailable",
     "fundamentals": "official revenue/EPS feeds connected; verify per-stock coverage",
     "event_risk": "announcement feed connected; semantic risk classification pending",
