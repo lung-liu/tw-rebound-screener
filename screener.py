@@ -268,6 +268,19 @@ def fetch_twse_inst_history(max_calendar_days=24, trading_days=10):
                   "day_count":len(daily),"attempts":attempts,
                   "complete_10_days":len(daily)>=trading_days}
 
+def fetch_tpex_revenue_csv():
+    # TPEx official CSV mirror; OpenAPI JSON may intermittently return 525.
+    url="https://mopsfin.twse.com.tw/opendata/t187ap05_O.csv"
+    try:
+        r=S.get(url,timeout=35); r.raise_for_status()
+        from io import StringIO
+        df=pd.read_csv(StringIO(r.content.decode("utf-8-sig")),dtype=str)
+        rows=df.where(pd.notna(df),None).to_dict("records")
+        if not rows: raise ValueError("CSV回傳空資料")
+        return rows,{"available":True,"count":len(rows),"sample":rows[0],"error":None,"url":url,"fallback":"official_csv"}
+    except Exception as e:
+        return [],{"available":False,"count":0,"error":str(e),"url":url,"fallback":"official_csv"}
+
 def fetch_extra_data():
     urls={
       "twse_revenue":"https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
@@ -281,6 +294,8 @@ def fetch_extra_data():
     }
     raw={}; diag={}
     for k,u in urls.items(): raw[k],diag[k]=fetch_rows(u)
+    if not raw.get("tpex_revenue"):
+        raw["tpex_revenue"],diag["tpex_revenue"]=fetch_tpex_revenue_csv()
     raw["twse_inst"],diag["twse_inst"]=fetch_twse_latest("fund/T86")
     raw["twse_inst_history"],diag["twse_inst_history"]=fetch_twse_inst_history()
     raw["twse_margin"],diag["twse_margin"]=fetch_twse_latest("marginTrading/MI_MARGN")
