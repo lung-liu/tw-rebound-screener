@@ -287,7 +287,7 @@ def fetch_extra_data():
     return raw,diag
 
 def merge_extra(results,raw):
-    maps={k:rowmap(v) for k,v in raw.items() if isinstance(v,list)}
+    maps={k:rowmap(v) for k,v in raw.items() if isinstance(v,list) and k != "twse_inst_history"}
     rev=maps.get("twse_revenue",{})|maps.get("tpex_revenue",{})
     eps=maps.get("twse_eps",{})|maps.get("tpex_eps",{})
     inst=maps.get("twse_inst",{})|maps.get("tpex_inst",{})
@@ -306,14 +306,18 @@ def merge_extra(results,raw):
         for date_text,rows in history:
             row=rowmap(rows).get(c)
             value=getnum(first(row or {},foreign_key))
-            if value is not None: daily_values.append((date_text,value/1000))
-        x["外資5日資料筆數"]=len(daily_values[-5:])
-        x["外資10日資料筆數"]=len(daily_values[-10:])
-        x["外資5日買賣超(張)"]=round(sum(v for _,v in daily_values[-5:]),2) if len(daily_values)>=5 else None
-        x["外資10日買賣超(張)"]=round(sum(v for _,v in daily_values[-10:]),2) if len(daily_values)>=10 else None
-        x["外資累計資料日期"]= "、".join(d for d,_ in daily_values[-10:])
-        x["外資5日狀態"]="完整" if len(daily_values)>=5 else "資料不足"
-        x["外資10日狀態"]="完整" if len(daily_values)>=10 else "資料不足"
+            daily_values.append((date_text, value/1000 if value is not None else None))
+        last5=daily_values[-5:]
+        last10=daily_values[-10:]
+        valid5=len(last5)==5 and all(v is not None for _,v in last5)
+        valid10=len(last10)==10 and all(v is not None for _,v in last10)
+        x["外資5日資料筆數"]=sum(v is not None for _,v in last5)
+        x["外資10日資料筆數"]=sum(v is not None for _,v in last10)
+        x["外資5日買賣超(張)"]=round(sum(v for _,v in last5),2) if valid5 else None
+        x["外資10日買賣超(張)"]=round(sum(v for _,v in last10),2) if valid10 else None
+        x["外資累計資料日期"]= "、".join(d for d,_ in last10)
+        x["外資5日狀態"]="完整" if valid5 else "資料不足"
+        x["外資10日狀態"]="完整" if valid10 else "資料不足"
         x["投信買賣超(張)"]=getnum(first(it,["投信買賣超股數","InvestmentTrustDifference","SecuritiesInvestmentTrustCompanies-Difference"]))
         x["自營商買賣超(張)"]=getnum(first(it,["自營商買賣超股數","DealerDifference","Dealers-Difference"]))
         x["融資餘額"]=getnum(first(mg,["融資今日餘額","MarginPurchaseBalance"]))
