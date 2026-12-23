@@ -162,8 +162,12 @@ def fetch_market_index():
         if isinstance(s,pd.DataFrame): s=s.iloc[:,0]
         s=pd.to_numeric(s,errors='coerce').dropna()
         if len(s)<5: return {'above_ma5':None,'error':'fewer than 5 observations'}
-        ma=float(s.rolling(5).mean().iloc[-1]); close=float(s.iloc[-1])
-        return {'above_ma5':bool(close>ma),'date':str(s.index[-1].date()),'close':round(close,2),'ma5':round(ma,2),'error':None}
+        ma5=float(s.rolling(5).mean().iloc[-1]); ma20=float(s.rolling(20).mean().iloc[-1]) if len(s)>=20 else None
+        close=float(s.iloc[-1]); ret5=float(s.pct_change(5).iloc[-1]*100) if len(s)>=6 else None
+        return {'above_ma5':bool(close>ma5),'above_ma20':bool(close>ma20) if ma20 else None,
+                'return_5d_pct':round(ret5,2) if ret5 is not None else None,
+                'date':str(s.index[-1].date()),'close':round(close,2),'ma5':round(ma5,2),
+                'ma20':round(ma20,2) if ma20 else None,'error':None}
     except Exception as e: return {'above_ma5':None,'error':str(e)}
 
 def fetch_api_snapshot(url):
@@ -388,6 +392,19 @@ def score_pv2(results, market):
         x["P_v2評分狀態"]="未計正式分：缺少必要資料；代理分數僅供研究排序"
         for key,val in parts.items(): x[key]=val
         x["完整P_v2尚缺項目"]=missing
+        # Research ranking is separate from an actionable next-session entry gate.
+        market_risk = (market.get("above_ma5") is False or market.get("above_ma20") is False
+                       or (market.get("return_5d_pct") is not None and market["return_5d_pct"] <= -2))
+        x["大盤風險狀態"]="高風險" if market_risk else ("資料不足" if market.get("above_ma5") is None else "未觸發大盤風險")
+        close=x.get("收盤"); ma5=x.get("MA5"); ma10=x.get("MA10")
+        vol=x.get("量比"); ret=x.get("近3日漲跌(%)")
+        trend_ok=all(v is not None and np.isfinite(v) for v in [close,ma5,ma10]) and close>ma5 and ma5>=ma10
+        volume_ok=vol is not None and np.isfinite(vol) and vol>=1.0
+        not_chasing=ret is not None and np.isfinite(ret) and ret<=5
+        x["反彈確認狀態"]="已確認" if trend_ok and volume_ok and not_chasing else "未確認"
+        x["隔日風險等級"]="高" if market_risk or (ret is not None and ret<=-7) else ("中" if not trend_ok or not volume_ok else "低")
+        x["隔日進場狀態"]="不買" if market_risk or not (trend_ok and volume_ok and not_chasing) else "等待盤中確認"
+        x["進場確認條件"]="大盤未觸發風險；收盤>MA5>=MA10；量比>=1；近3日漲幅<=5%；次日盤中確認支撐與量價"
     return results
 
 def main():
@@ -418,7 +435,7 @@ def main():
     market=fetch_market_index()
     score_pv2(results,market)
     stats["qualified_before_top_n"]=len(results)
-    cols=["股票代號","股票名稱","市場","P_v2總分(100分)","代理參考分數(非P_v2)","正式P_v2硬性否決狀態","正式P_v2分類門檻狀態","正式P_v2資格","P_v2評分狀態","代理資料可用權重","代理資料覆蓋率(%)","市場環境代理(15)","月營收代理(15)","外資1/5/10日籌碼代理(20)","價量結構(25)","技術指標(10)","風險報酬與執行(15)","技術反彈分數(10分制)","月營收年增率(%)","EPS資料","外資1日買賣超(張)","外資5日買賣超(張)","外資10日買賣超(張)","外資5日資料筆數","外資10日資料筆數","外資5日狀態","外資10日狀態","外資累計資料日期","投信買賣超(張)","自營商買賣超(張)","融資餘額","融券餘額","重大訊息資料筆數","官方資料對應狀態","完整P_v2尚缺項目","入選原因","資料日期","進場參考(收盤參考非即時)","停損參考(需人工確認)","目標1參考","目標2參考",
+    cols=["股票代號","股票名稱","市場","P_v2總分(100分)","代理參考分數(非P_v2)","正式P_v2硬性否決狀態","正式P_v2分類門檻狀態","正式P_v2資格","P_v2評分狀態","代理資料可用權重","代理資料覆蓋率(%)","市場環境代理(15)","月營收代理(15)","外資1/5/10日籌碼代理(20)","價量結構(25)","技術指標(10)","風險報酬與執行(15)","技術反彈分數(10分制)","月營收年增率(%)","EPS資料","外資1日買賣超(張)","外資5日買賣超(張)","外資10日買賣超(張)","外資5日資料筆數","外資10日資料筆數","外資5日狀態","外資10日狀態","外資累計資料日期","投信買賣超(張)","自營商買賣超(張)","融資餘額","融券餘額","重大訊息資料筆數","官方資料對應狀態","完整P_v2尚缺項目","大盤風險狀態","反彈確認狀態","隔日風險等級","隔日進場狀態","進場確認條件","入選原因","資料日期","進場參考(收盤參考非即時)","停損參考(需人工確認)","目標1參考","目標2參考",
           "收盤","MA5","MA10","MA20","BIAS20(%)","RSI6","量比","近3日漲跌(%)","5日均成交額(萬)","20日均成交額(億)"]
     out=pd.DataFrame(results)
     if out.empty:out=pd.DataFrame(columns=cols)
@@ -431,6 +448,7 @@ def main():
     diag={"generated_at_taipei":now,"sources":{"universe":[TWSE,TPEX],"historical_prices":"Yahoo Finance chart via yfinance"},
           "statistics":stats,"market_above_ma5":mk,
           "market_index":market,
+          "entry_gate_policy":{"rule":"market above MA5 and MA20; 5-day index return > -2%; stock close > MA5 >= MA10; volume ratio >=1.0; 3-day return <=5%; otherwise no buy / wait for intraday confirmation","note":"close-only research gate, not a prediction or automatic order"},
           "official_extra_data":{"matched_rows":matched,"feeds":extra_diag},
           
           "data_completeness":{"price_history":"available" if stats["downloaded"] else "unavailable","market_index":"available" if mk is not None else "unavailable","twse_institutional":"available" if twse_t86.get("available") else "unavailable","tpex_institutional":"available" if tpex_inst.get("available") else "unavailable","tpex_margin":"available" if tpex_margin.get("available") else "unavailable","fundamentals":"official revenue/EPS feeds connected; verify per-stock coverage","event_risk":"announcement feed connected; semantic risk classification pending","futures_positioning":"not_yet_integrated"},
@@ -438,7 +456,7 @@ def main():
           "liquidity_rule":"5-day average turnover >= NT$30m",
           "scoring_status":{"maximum_score":100,"weights":{"market_sector":15,"fundamentals_drop_reason":15,"institutional_chips":20,"price_volume":25,"technical":10,"risk_reward_execution":15},"current_status":"正式P_v2總分暫不計算；缺少必要資料及硬性否決證據一律標示無法判定，不列正式合格。另提供代理參考分數供研究排序。"},
           "output_policy":"輸出股池內全部合格標的，不截斷前30檔。",
-          "message":"正式P_v2總分暫不計算。缺少產業相對強弱、EPS/TTM品質、實際下跌原因、5/10日法人累計、融資融券變化、公告語意風險、期貨籌碼、第一壓力位及硬性否決證據時，一律標示無法判定並排除正式合格名單。代理參考分數僅供研究排序，不能作為買進訊號。"}
+          "message":"正式P_v2總分暫不計算。隔日進場另設風險閘門，未確認一律不買或等待盤中確認。缺少產業相對強弱、EPS/TTM品質、實際下跌原因、5/10日法人累計、融資融券變化、公告語意風險、期貨籌碼、第一壓力位及硬性否決證據時，一律標示無法判定並排除正式合格名單。代理參考分數僅供研究排序，不能作為買進訊號。"}
     with open(os.path.join(OUT,"scan_diagnostics.json"),"w",encoding="utf-8") as f:json.dump(diag,f,ensure_ascii=False,indent=2)
     print("掃描統計:",json.dumps(stats,ensure_ascii=False))
     print(f"符合條件 {len(results)} 檔；動態可用資料評分已寫入CSV。診斷檔 output/scan_diagnostics.json")
