@@ -1,85 +1,85 @@
 {
-  "generated_at_taipei": "2026-12-24T03:31:41+08:00",
+  "generated_at_taipei": "2026-12-24T05:11:22+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
       "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
     ],
-    "historical_prices": "Yahoo Finance chart via yfinance"
+    "historical_prices": "Yahoo Finance history overlaid with latest official TWSE/TPEx daily OHLCV"
   },
   "statistics": {
     "universe": 178,
     "downloaded": 178,
     "download_missing": 0,
-    "liquidity_rejected": 13,
-    "condition_rejected": 161,
+    "liquidity_rejected": 28,
+    "condition_rejected": 325,
     "qualified_before_top_n": 178
   },
-  "market_above_ma5": true,
+  "market_above_ma5": false,
   "backtest_5d_next_open": {
     "summary": {
       "3日": {
         "未套用大盤閘門": {
-          "筆數": 546,
-          "勝率(%)": 41.39,
-          "平均淨報酬(%)": -0.64,
-          "中位數淨報酬(%)": -0.96,
-          "平均最大不利幅度(%)": -3.42
+          "筆數": 560,
+          "勝率(%)": 40.54,
+          "平均淨報酬(%)": -0.72,
+          "中位數淨報酬(%)": -1.02,
+          "平均最大不利幅度(%)": -3.46
         },
         "套用大盤閘門": {
-          "筆數": 253,
-          "勝率(%)": 43.08,
-          "平均淨報酬(%)": -0.29,
-          "中位數淨報酬(%)": -0.6,
-          "平均最大不利幅度(%)": -2.63
+          "筆數": 267,
+          "勝率(%)": 41.2,
+          "平均淨報酬(%)": -0.49,
+          "中位數淨報酬(%)": -0.82,
+          "平均最大不利幅度(%)": -2.74
         }
       },
       "5日": {
         "未套用大盤閘門": {
-          "筆數": 546,
-          "勝率(%)": 44.14,
-          "平均淨報酬(%)": -0.54,
-          "中位數淨報酬(%)": -0.8,
-          "平均最大不利幅度(%)": -4.79
+          "筆數": 560,
+          "勝率(%)": 43.04,
+          "平均淨報酬(%)": -0.65,
+          "中位數淨報酬(%)": -0.98,
+          "平均最大不利幅度(%)": -4.9
         },
         "套用大盤閘門": {
-          "筆數": 253,
-          "勝率(%)": 48.62,
-          "平均淨報酬(%)": -0.08,
-          "中位數淨報酬(%)": -0.15,
-          "平均最大不利幅度(%)": -3.47
+          "筆數": 267,
+          "勝率(%)": 46.07,
+          "平均淨報酬(%)": -0.34,
+          "中位數淨報酬(%)": -0.35,
+          "平均最大不利幅度(%)": -3.76
         }
       },
       "10日": {
         "未套用大盤閘門": {
-          "筆數": 546,
-          "勝率(%)": 46.34,
-          "平均淨報酬(%)": -0.61,
-          "中位數淨報酬(%)": -0.68,
-          "平均最大不利幅度(%)": -7.55
+          "筆數": 560,
+          "勝率(%)": 45.18,
+          "平均淨報酬(%)": -0.73,
+          "中位數淨報酬(%)": -1.13,
+          "平均最大不利幅度(%)": -7.7
         },
         "套用大盤閘門": {
-          "筆數": 253,
-          "勝率(%)": 50.59,
-          "平均淨報酬(%)": -0.03,
-          "中位數淨報酬(%)": 0.36,
-          "平均最大不利幅度(%)": -5.71
+          "筆數": 267,
+          "勝率(%)": 47.94,
+          "平均淨報酬(%)": -0.32,
+          "中位數淨報酬(%)": -0.4,
+          "平均最大不利幅度(%)": -6.12
         }
       },
       "15日": {
         "未套用大盤閘門": {
-          "筆數": 546,
-          "勝率(%)": 47.25,
-          "平均淨報酬(%)": -0.81,
-          "中位數淨報酬(%)": -1.44,
-          "平均最大不利幅度(%)": -10.57
+          "筆數": 560,
+          "勝率(%)": 46.07,
+          "平均淨報酬(%)": -0.93,
+          "中位數淨報酬(%)": -1.94,
+          "平均最大不利幅度(%)": -10.7
         },
         "套用大盤閘門": {
-          "筆數": 253,
-          "勝率(%)": 54.94,
-          "平均淨報酬(%)": -0.02,
-          "中位數淨報酬(%)": 2.08,
-          "平均最大不利幅度(%)": -7.25
+          "筆數": 267,
+          "勝率(%)": 52.06,
+          "平均淨報酬(%)": -0.31,
+          "中位數淨報酬(%)": 0.63,
+          "平均最大不利幅度(%)": -7.7
         }
       },
       "規則": "訊號日收盤、次日開盤進場；停損為訊號日低點與5%風險界線中較接近者；目標+5%；同日同時觸及停損/目標採保守停損先；跳空停損按開盤價；成本0.6%。"
@@ -87,14 +87,30 @@
     "trade_log": "output/backtest_trades.csv"
   },
   "market_index": {
-    "above_ma5": true,
-    "above_ma20": true,
-    "return_5d_pct": 6.73,
-    "date": "2026-12-21",
-    "close": 39520.69,
-    "ma5": 37838.78,
-    "ma20": 39105.44,
+    "above_ma5": false,
+    "above_ma20": false,
+    "return_5d_pct": 1.1,
+    "date": "2026-12-23",
+    "close": 37271.13,
+    "ma5": 38432.78,
+    "ma20": 38986.48,
+    "source": "TWSE official TAIEX",
     "error": null
+  },
+  "official_daily_quotes": {
+    "updated_symbols": 178,
+    "feeds": {
+      "twse": {
+        "available": true,
+        "count": 1378,
+        "error": null
+      },
+      "tpex": {
+        "available": true,
+        "count": 4683,
+        "error": null
+      }
+    }
   },
   "entry_gate_policy": {
     "rule": "market above MA5 and MA20; 5-day index return > -2%; stock close > MA5 >= MA10; volume ratio >=1.0; 3-day return <=5%; otherwise no buy / wait for intraday confirmation",
@@ -109,7 +125,7 @@
       "twse_news": 107,
       "tpex_news": 50,
       "tpex_inst": 866,
-      "tpex_margin": 0,
+      "tpex_margin": 931,
       "twse_inst": 14401,
       "twse_margin": 1321
     },
@@ -268,9 +284,33 @@
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading"
       },
       "tpex_margin": {
-        "available": false,
-        "count": 0,
-        "error": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out.",
+        "available": true,
+        "count": 931,
+        "sample": {
+          "Date": "1151223",
+          "SecuritiesCompanyCode": "00411A",
+          "CompanyName": "主動統一前沿科技",
+          "MarginPurchaseBalancePreviousDay": "26156",
+          "MarginPurchase": "38",
+          "MarginSales": "29",
+          "CashRedemption": "0",
+          "MarginPurchaseBalance": "26165",
+          "MarginPurchaseBalanceBelongSecuritiesFinanceEnterprise": "99",
+          "MarginPurchaseUtilizationRate": "21.93",
+          "MarginPurchaseQuota": "119269",
+          "ShortSaleBalancePreviousDay": "1",
+          "ShortSale": "0",
+          "ShortConvering": "0",
+          "StockRedemption": "0",
+          "ShortSaleBalance": "1",
+          "ShortSaleBalanceBelongSecuritiesFinanceEnterprise": "0",
+          "ShortSaleUtilizationRate": "0.0",
+          "ShortSaleQuota": "119269",
+          "Offsetting": "0",
+          "Note": ""
+        },
+        "tables_debug": null,
+        "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
       },
       "twse_inst": {
@@ -506,7 +546,7 @@
     "market_index": "available",
     "twse_institutional": "available",
     "tpex_institutional": "available",
-    "tpex_margin": "unavailable",
+    "tpex_margin": "available",
     "fundamentals": "official revenue/EPS feeds connected; verify per-stock coverage",
     "event_risk": "announcement feed connected; semantic risk classification pending",
     "futures_positioning": "not_yet_integrated"
