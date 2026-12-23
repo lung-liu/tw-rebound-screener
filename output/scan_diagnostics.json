@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-23T18:38:41+08:00",
+  "generated_at_taipei": "2026-12-23T21:12:28+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -18,23 +18,71 @@
   "market_above_ma5": false,
   "backtest_5d_next_open": {
     "summary": {
-      "without_market_gate": {
-        "trade_count": 640,
-        "win_rate_pct": 35.94,
-        "avg_net_return_pct": -1.45,
-        "median_net_return_pct": -1.5,
-        "avg_mae_pct": -5.73,
-        "label": "未套用歷史大盤閘門"
+      "3日": {
+        "未套用大盤閘門": {
+          "筆數": 560,
+          "勝率(%)": 40.54,
+          "平均淨報酬(%)": -0.72,
+          "中位數淨報酬(%)": -1.02,
+          "平均最大不利幅度(%)": -3.46
+        },
+        "套用大盤閘門": {
+          "筆數": 267,
+          "勝率(%)": 41.2,
+          "平均淨報酬(%)": -0.49,
+          "中位數淨報酬(%)": -0.82,
+          "平均最大不利幅度(%)": -2.74
+        }
       },
-      "with_market_gate": {
-        "trade_count": 296,
-        "win_rate_pct": 39.86,
-        "avg_net_return_pct": -0.63,
-        "median_net_return_pct": -1.06,
-        "avg_mae_pct": -4.65,
-        "label": "套用歷史大盤閘門"
+      "5日": {
+        "未套用大盤閘門": {
+          "筆數": 560,
+          "勝率(%)": 43.04,
+          "平均淨報酬(%)": -0.65,
+          "中位數淨報酬(%)": -0.98,
+          "平均最大不利幅度(%)": -4.9
+        },
+        "套用大盤閘門": {
+          "筆數": 267,
+          "勝率(%)": 46.07,
+          "平均淨報酬(%)": -0.34,
+          "中位數淨報酬(%)": -0.35,
+          "平均最大不利幅度(%)": -3.76
+        }
       },
-      "note": "訊號日收盤判斷、次日開盤進場、5日後收盤退出；成本估計0.6%。尚未模擬停損/目標價。"
+      "10日": {
+        "未套用大盤閘門": {
+          "筆數": 560,
+          "勝率(%)": 45.18,
+          "平均淨報酬(%)": -0.73,
+          "中位數淨報酬(%)": -1.13,
+          "平均最大不利幅度(%)": -7.7
+        },
+        "套用大盤閘門": {
+          "筆數": 267,
+          "勝率(%)": 47.94,
+          "平均淨報酬(%)": -0.32,
+          "中位數淨報酬(%)": -0.4,
+          "平均最大不利幅度(%)": -6.12
+        }
+      },
+      "15日": {
+        "未套用大盤閘門": {
+          "筆數": 560,
+          "勝率(%)": 46.07,
+          "平均淨報酬(%)": -0.93,
+          "中位數淨報酬(%)": -1.94,
+          "平均最大不利幅度(%)": -10.7
+        },
+        "套用大盤閘門": {
+          "筆數": 267,
+          "勝率(%)": 52.06,
+          "平均淨報酬(%)": -0.31,
+          "中位數淨報酬(%)": 0.63,
+          "平均最大不利幅度(%)": -7.7
+        }
+      },
+      "規則": "訊號日收盤、次日開盤進場；停損為訊號日低點與5%風險界線中較接近者；目標+5%；同日同時觸及停損/目標採保守停損先；跳空停損按開盤價；成本0.6%。"
     },
     "trade_log": "output/backtest_trades.csv"
   },
@@ -61,8 +109,8 @@
       "twse_news": 107,
       "tpex_news": 50,
       "tpex_inst": 0,
-      "tpex_margin": 930,
-      "twse_inst": 14398,
+      "tpex_margin": 0,
+      "twse_inst": 14401,
       "twse_margin": 1321
     },
     "feeds": {
@@ -108,9 +156,9 @@
           "累計營業收入-前期比較增減(%)": "8.151235860243752",
           "備註": "-"
         },
-        "tables_debug": null,
         "error": null,
-        "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"
+        "url": "https://mopsfin.twse.com.tw/opendata/t187ap05_O.csv",
+        "fallback": "official_csv"
       },
       "twse_eps": {
         "available": true,
@@ -197,38 +245,14 @@
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading"
       },
       "tpex_margin": {
-        "available": true,
-        "count": 930,
-        "sample": {
-          "Date": "1151222",
-          "SecuritiesCompanyCode": "00411A",
-          "CompanyName": "主動統一前沿科技",
-          "MarginPurchaseBalancePreviousDay": "25557",
-          "MarginPurchase": "990",
-          "MarginSales": "391",
-          "CashRedemption": "0",
-          "MarginPurchaseBalance": "26156",
-          "MarginPurchaseBalanceBelongSecuritiesFinanceEnterprise": "99",
-          "MarginPurchaseUtilizationRate": "21.9",
-          "MarginPurchaseQuota": "119394",
-          "ShortSaleBalancePreviousDay": "10",
-          "ShortSale": "0",
-          "ShortConvering": "9",
-          "StockRedemption": "0",
-          "ShortSaleBalance": "1",
-          "ShortSaleBalanceBelongSecuritiesFinanceEnterprise": "0",
-          "ShortSaleUtilizationRate": "0.0",
-          "ShortSaleQuota": "119394",
-          "Offsetting": "0",
-          "Note": ""
-        },
-        "tables_debug": null,
-        "error": null,
+        "available": false,
+        "count": 0,
+        "error": "525 Server Error: <none> for url: https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance",
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
       },
       "twse_inst": {
         "available": true,
-        "count": 14398,
+        "count": 14401,
         "sample": {
           "證券代號": "5388",
           "證券名稱": "中磊            ",
@@ -257,7 +281,7 @@
         "attempts": [
           {
             "date": "20261223",
-            "count": 14398,
+            "count": 14401,
             "error": null
           }
         ]
@@ -280,7 +304,7 @@
         "attempts": [
           {
             "date": "20261223",
-            "count": 14398,
+            "count": 14401,
             "error": null
           },
           {
@@ -357,15 +381,15 @@
         "sample": {
           "代號": "00400A",
           "名稱": "主動國泰動能高息",
-          "融資前日餘額": "13,069",
-          "融資今日餘額": "12,824",
+          "融資前日餘額": "12,824",
+          "融資今日餘額": "13,041",
           "融券前日餘額": "5",
-          "融券今日餘額": "5"
+          "融券今日餘額": "7"
         },
         "tables_debug": [
           {
             "index": 0,
-            "title": "115年12月22日 信用交易統計",
+            "title": "115年12月23日 信用交易統計",
             "fields": [
               "項目",
               "買進",
@@ -376,17 +400,17 @@
             ],
             "sample": [
               "融資(交易單位)",
-              "299,735",
-              "251,449",
-              "9,395",
-              "8,464,743",
-              "8,503,634"
+              "339,942",
+              "273,079",
+              "7,344",
+              "8,503,630",
+              "8,563,149"
             ],
             "count": 3
           },
           {
             "index": 1,
-            "title": "115年12月22日 融資融券彙總 (全部)",
+            "title": "115年12月23日 融資融券彙總 (全部)",
             "fields": [
               "代號",
               "名稱",
@@ -408,35 +432,30 @@
             "sample": [
               "00400A",
               "主動國泰動能高息",
-              "522",
-              "767",
+              "417",
+              "200",
               "0",
-              "13,069",
               "12,824",
-              "624,660",
+              "13,041",
+              "624,285",
               "0",
-              "0",
+              "2",
               "0",
               "5",
-              "5",
-              "624,660",
-              "0",
+              "7",
+              "624,285",
+              "1",
               " "
             ],
             "count": 1321
           }
         ],
         "error": null,
-        "url": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date=20261222&selectType=ALL",
-        "selected_date": "20261222",
+        "url": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date=20261223&selectType=ALL",
+        "selected_date": "20261223",
         "attempts": [
           {
             "date": "20261223",
-            "count": 0,
-            "error": null
-          },
-          {
-            "date": "20261222",
             "count": 1321,
             "error": null
           }
@@ -449,7 +468,7 @@
     "market_index": "available",
     "twse_institutional": "available",
     "tpex_institutional": "unavailable",
-    "tpex_margin": "available",
+    "tpex_margin": "unavailable",
     "fundamentals": "official revenue/EPS feeds connected; verify per-stock coverage",
     "event_risk": "announcement feed connected; semantic risk classification pending",
     "futures_positioning": "not_yet_integrated"
