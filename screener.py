@@ -407,19 +407,64 @@ def score_pv2(results, market):
         x["進場確認條件"]="大盤未觸發風險；收盤>MA5>=MA10；量比>=1；近3日漲幅<=5%；次日盤中確認支撐與量價"
     return results
 
+def backtest_entry_gate(price_frames, cost_pct=0.006, hold_days=5):
+    # Point-in-time simulation: signal uses day t close data; entry is day t+1 open;
+    # outcome is measured only over subsequent sessions. No same-day close execution.
+    trades=[]
+    for code,d0 in price_frames.items():
+        d=frame_for(d0,"")
+        if len(d)<80: continue
+        c=d["Close"]; v=d["Volume"]
+        ma5=c.rolling(5).mean(); ma10=c.rolling(10).mean()
+        volratio=v/v.rolling(5).mean()
+        ret3=c.pct_change(3)*100
+        turnover=(c*v).rolling(5).mean()
+        for i in range(60,len(d)-hold_days-1):
+            signal=(pd.notna(ma5.iloc[i]) and pd.notna(ma10.iloc[i])
+                    and c.iloc[i]>ma5.iloc[i]>=ma10.iloc[i]
+                    and pd.notna(volratio.iloc[i]) and volratio.iloc[i]>=1.0
+                    and pd.notna(ret3.iloc[i]) and ret3.iloc[i]<=5
+                    and pd.notna(turnover.iloc[i]) and turnover.iloc[i]>=MIN_TURNOVER)
+            if not signal: continue
+            entry=float(d["Open"].iloc[i+1])
+            if not np.isfinite(entry) or entry<=0: continue
+            future=d.iloc[i+1:i+1+hold_days]
+            if len(future)<hold_days: continue
+            exit_price=float(future["Close"].iloc[-1])
+            net=(exit_price/entry-1-cost_pct)*100
+            mae=(float(future["Low"].min())/entry-1-cost_pct)*100
+            trades.append({"股票代號":code,"訊號日期":str(d.index[i].date()),
+                           "進場日期":str(d.index[i+1].date()),"持有交易日":hold_days,
+                           "次日開盤進場":round(entry,2),"第5日收盤":round(exit_price,2),
+                           "5日淨報酬(%)":round(net,2),"期間最大不利幅度(%)":round(mae,2)})
+    td=pd.DataFrame(trades)
+    if td.empty:
+        summary={"trade_count":0,"win_rate_pct":None,"avg_net_return_pct":None,
+                 "median_net_return_pct":None,"avg_mae_pct":None,
+                 "note":"樣本不足或沒有符合訊號；不可據此判斷策略有效"}
+    else:
+        summary={"trade_count":int(len(td)),"win_rate_pct":round(float((td["5日淨報酬(%)"]>0).mean()*100),2),
+                 "avg_net_return_pct":round(float(td["5日淨報酬(%)"].mean()),2),
+                 "median_net_return_pct":round(float(td["5日淨報酬(%)"].median()),2),
+                 "avg_mae_pct":round(float(td["期間最大不利幅度(%)"].mean()),2),
+                 "note":"歷史訊號樣本；使用次日開盤進場、持有5日收盤退出，扣除單趟估計成本0.6%；未含市場閘門的歷史逐日重建，非未來績效保證"}
+    return td,summary
+
+
 def main():
     now=datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds")
     stocks=official_universe(); names=dict(zip(stocks.symbol,stocks.name))
     symbols=stocks.symbol.tolist()
     stats={"universe":len(symbols),"downloaded":0,"download_missing":0,
            "liquidity_rejected":0,"condition_rejected":0,"qualified_before_top_n":0}
-    results=[]
+    results=[]; price_frames={}
     for i in range(0,len(symbols),BATCH):
         batch=symbols[i:i+BATCH]
         print(f"下載 {min(i+BATCH,len(symbols))}/{len(symbols)}")
         found,missing=download_batch(batch)
         stats["downloaded"]+=len(found); stats["download_missing"]+=missing
         for sym,d in found.items():
+            price_frames[sym.split(".")[0]]=d
             # d already normalized; evaluate uses the same normalized columns
             result,reason=evaluate(d)
             if result is None:
@@ -430,6 +475,8 @@ def main():
                            "市場":"上市" if sym.endswith(".TW") else "上櫃"})
             results.append(result)
         time.sleep(.25)
+    bt_rows,bt_summary=backtest_entry_gate(price_frames)
+    bt_rows.to_csv(os.path.join(OUT,"backtest_trades.csv"),index=False,encoding="utf-8-sig")
     raw_extra,extra_diag=fetch_extra_data()
     matched=merge_extra(results,raw_extra)
     market=fetch_market_index()
@@ -447,6 +494,7 @@ def main():
     out.to_csv(os.path.join(OUT,"rebound_candidates.csv"),index=False,encoding="utf-8-sig")
     diag={"generated_at_taipei":now,"sources":{"universe":[TWSE,TPEX],"historical_prices":"Yahoo Finance chart via yfinance"},
           "statistics":stats,"market_above_ma5":mk,
+          "backtest_5d_next_open":{"summary":bt_summary,"trade_log":"output/backtest_trades.csv"},
           "market_index":market,
           "entry_gate_policy":{"rule":"market above MA5 and MA20; 5-day index return > -2%; stock close > MA5 >= MA10; volume ratio >=1.0; 3-day return <=5%; otherwise no buy / wait for intraday confirmation","note":"close-only research gate, not a prediction or automatic order"},
           "official_extra_data":{"matched_rows":matched,"feeds":extra_diag},
@@ -459,6 +507,7 @@ def main():
           "message":"正式P_v2總分暫不計算。隔日進場另設風險閘門，未確認一律不買或等待盤中確認。缺少產業相對強弱、EPS/TTM品質、實際下跌原因、5/10日法人累計、融資融券變化、公告語意風險、期貨籌碼、第一壓力位及硬性否決證據時，一律標示無法判定並排除正式合格名單。代理參考分數僅供研究排序，不能作為買進訊號。"}
     with open(os.path.join(OUT,"scan_diagnostics.json"),"w",encoding="utf-8") as f:json.dump(diag,f,ensure_ascii=False,indent=2)
     print("掃描統計:",json.dumps(stats,ensure_ascii=False))
+    print("五日回測摘要:",json.dumps(bt_summary,ensure_ascii=False))
     print(f"符合條件 {len(results)} 檔；動態可用資料評分已寫入CSV。診斷檔 output/scan_diagnostics.json")
     if stats["downloaded"]==0:print("警告：官方股票清單有資料，但Yahoo歷史行情全部未取得。")
     elif not results:print("本次沒有股票通過篩選；請查看診斷統計。")
