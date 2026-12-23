@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-23T17:08:25+08:00",
+  "generated_at_taipei": "2026-12-23T18:38:41+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -18,12 +18,23 @@
   "market_above_ma5": false,
   "backtest_5d_next_open": {
     "summary": {
-      "trade_count": 640,
-      "win_rate_pct": 35.94,
-      "avg_net_return_pct": -1.45,
-      "median_net_return_pct": -1.5,
-      "avg_mae_pct": -5.73,
-      "note": "歷史訊號樣本；使用次日開盤進場、持有5日收盤退出，扣除單趟估計成本0.6%；未含市場閘門的歷史逐日重建，非未來績效保證"
+      "without_market_gate": {
+        "trade_count": 640,
+        "win_rate_pct": 35.94,
+        "avg_net_return_pct": -1.45,
+        "median_net_return_pct": -1.5,
+        "avg_mae_pct": -5.73,
+        "label": "未套用歷史大盤閘門"
+      },
+      "with_market_gate": {
+        "trade_count": 296,
+        "win_rate_pct": 39.86,
+        "avg_net_return_pct": -0.63,
+        "median_net_return_pct": -1.06,
+        "avg_mae_pct": -4.65,
+        "label": "套用歷史大盤閘門"
+      },
+      "note": "訊號日收盤判斷、次日開盤進場、5日後收盤退出；成本估計0.6%。尚未模擬停損/目標價。"
     },
     "trade_log": "output/backtest_trades.csv"
   },
@@ -50,7 +61,7 @@
       "twse_news": 107,
       "tpex_news": 50,
       "tpex_inst": 0,
-      "tpex_margin": 0,
+      "tpex_margin": 930,
       "twse_inst": 14398,
       "twse_margin": 1321
     },
@@ -97,9 +108,9 @@
           "累計營業收入-前期比較增減(%)": "8.151235860243752",
           "備註": "-"
         },
+        "tables_debug": null,
         "error": null,
-        "url": "https://mopsfin.twse.com.tw/opendata/t187ap05_O.csv",
-        "fallback": "official_csv"
+        "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"
       },
       "twse_eps": {
         "available": true,
@@ -186,9 +197,33 @@
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading"
       },
       "tpex_margin": {
-        "available": false,
-        "count": 0,
-        "error": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out.",
+        "available": true,
+        "count": 930,
+        "sample": {
+          "Date": "1151222",
+          "SecuritiesCompanyCode": "00411A",
+          "CompanyName": "主動統一前沿科技",
+          "MarginPurchaseBalancePreviousDay": "25557",
+          "MarginPurchase": "990",
+          "MarginSales": "391",
+          "CashRedemption": "0",
+          "MarginPurchaseBalance": "26156",
+          "MarginPurchaseBalanceBelongSecuritiesFinanceEnterprise": "99",
+          "MarginPurchaseUtilizationRate": "21.9",
+          "MarginPurchaseQuota": "119394",
+          "ShortSaleBalancePreviousDay": "10",
+          "ShortSale": "0",
+          "ShortConvering": "9",
+          "StockRedemption": "0",
+          "ShortSaleBalance": "1",
+          "ShortSaleBalanceBelongSecuritiesFinanceEnterprise": "0",
+          "ShortSaleUtilizationRate": "0.0",
+          "ShortSaleQuota": "119394",
+          "Offsetting": "0",
+          "Note": ""
+        },
+        "tables_debug": null,
+        "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
       },
       "twse_inst": {
