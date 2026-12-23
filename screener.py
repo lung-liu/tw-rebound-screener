@@ -579,8 +579,15 @@ def main():
                            "市場":"上市" if sym.endswith(".TW") else "上櫃"})
             results.append(result)
         time.sleep(.25)
-    # Replace stale Yahoo final bars with the exchange's official latest daily OHLCV.
-    official_quote_count, official_quote_diag = overlay_official_quotes(price_frames, stocks)
+    # Do NOT overlay the undated STOCK_DAY_ALL / TPEx snapshot onto historical bars.
+    # Those feeds may still expose the prior close after the session has ended and
+    # do not carry a reliable per-row trade date. Appending them as "today" corrupts
+    # the date and close (e.g. 8070: 12/23 close 38.50 was overwritten by 12/22 40.20).
+    official_quote_count, official_quote_diag = 0, {
+        "disabled": True,
+        "reason": "Undated snapshot endpoints are not safe for historical OHLCV overlay",
+        "feeds_not_used": ["TWSE STOCK_DAY_ALL", "TPEx daily_close_quotes"]
+    }
     results=[]
     name_by_code=dict(zip(stocks["code"],stocks["name"]))
     market_by_code=dict(zip(stocks["code"],stocks["market"]))
@@ -618,7 +625,7 @@ def main():
     tpex_margin=extra_diag.get("tpex_margin",{})
     mk=market['above_ma5']; out['大盤站上5日線']=mk
     out.to_csv(os.path.join(OUT,"rebound_candidates.csv"),index=False,encoding="utf-8-sig")
-    diag={"generated_at_taipei":now,"sources":{"universe":[TWSE,TPEX],"historical_prices":"Yahoo Finance history overlaid with latest official TWSE/TPEx daily OHLCV"},
+    diag={"generated_at_taipei":now,"sources":{"universe":[TWSE,TPEX],"historical_prices":"Yahoo Finance daily history only; undated exchange snapshots disabled to prevent stale close/date overwrite"},
           "statistics":stats,"market_above_ma5":mk,
           "backtest_5d_next_open":{"summary":bt_summary,"trade_log":"output/backtest_trades.csv"},
           "market_index":market,"official_daily_quotes":{"updated_symbols":official_quote_count,"feeds":official_quote_diag},
