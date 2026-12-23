@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-23T16:28:00+08:00",
+  "generated_at_taipei": "2026-12-23T17:04:58+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -18,17 +18,24 @@
   "market_above_ma5": false,
   "market_index": {
     "above_ma5": false,
+    "above_ma20": false,
+    "return_5d_pct": 3.24,
     "date": "2026-12-23",
     "close": 37271.13,
     "ma5": 38072.59,
+    "ma20": 38962.88,
     "error": null
+  },
+  "entry_gate_policy": {
+    "rule": "market above MA5 and MA20; 5-day index return > -2%; stock close > MA5 >= MA10; volume ratio >=1.0; 3-day return <=5%; otherwise no buy / wait for intraday confirmation",
+    "note": "close-only research gate, not a prediction or automatic order"
   },
   "official_extra_data": {
     "matched_rows": {
       "twse_revenue": 1090,
       "tpex_revenue": 900,
       "twse_eps": 1092,
-      "tpex_eps": 0,
+      "tpex_eps": 903,
       "twse_news": 107,
       "tpex_news": 50,
       "tpex_inst": 866,
@@ -105,9 +112,24 @@
         "url": "https://openapi.twse.com.tw/v1/opendata/t187ap14_L"
       },
       "tpex_eps": {
-        "available": false,
-        "count": 0,
-        "error": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out.",
+        "available": true,
+        "count": 903,
+        "sample": {
+          "Date": "1151223",
+          "Year": "115",
+          "季別": "3",
+          "SecuritiesCompanyCode": "1240",
+          "CompanyName": "茂生農經股份有限公司",
+          "產業別": "農業科技",
+          "基本每股盈餘": "3.63",
+          "普通股每股面額": "新台幣                 10.0000元",
+          "營業收入": "2217728.00",
+          "營業利益": "127449.00",
+          "營業外收入及支出": "68666.00",
+          "稅後淨利": "169037.00"
+        },
+        "tables_debug": null,
+        "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap14_O"
       },
       "twse_news": {
@@ -428,7 +450,7 @@
     "market_index": "available",
     "twse_institutional": "available",
     "tpex_institutional": "available",
-    "tpex_margin": "available",
+    "tpex_margin": "unavailable",
     "fundamentals": "official revenue/EPS feeds connected; verify per-stock coverage",
     "event_risk": "announcement feed connected; semantic risk classification pending",
     "futures_positioning": "not_yet_integrated"
@@ -448,5 +470,5 @@
     "current_status": "正式P_v2總分暫不計算；缺少必要資料及硬性否決證據一律標示無法判定，不列正式合格。另提供代理參考分數供研究排序。"
   },
   "output_policy": "輸出股池內全部合格標的，不截斷前30檔。",
-  "message": "正式P_v2總分暫不計算。缺少產業相對強弱、EPS/TTM品質、實際下跌原因、5/10日法人累計、融資融券變化、公告語意風險、期貨籌碼、第一壓力位及硬性否決證據時，一律標示無法判定並排除正式合格名單。代理參考分數僅供研究排序，不能作為買進訊號。"
+  "message": "正式P_v2總分暫不計算。隔日進場另設風險閘門，未確認一律不買或等待盤中確認。缺少產業相對強弱、EPS/TTM品質、實際下跌原因、5/10日法人累計、融資融券變化、公告語意風險、期貨籌碼、第一壓力位及硬性否決證據時，一律標示無法判定並排除正式合格名單。代理參考分數僅供研究排序，不能作為買進訊號。"
 }
