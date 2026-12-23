@@ -151,27 +151,98 @@ def download_batch(symbols):
     return found,len(symbols)-len(found)
 
 
+def fetch_official_daily_quotes():
+    """Latest official daily OHLCV snapshot; used to replace stale Yahoo last bars."""
+    specs=[
+      ("twse",TWSE,["Code"],["TradeVolume"],["OpeningPrice"],["HighestPrice"],["LowestPrice"],["ClosingPrice"]),
+      ("tpex",TPEX,["SecuritiesCompanyCode"],["成交股數","TradeVolume","TradingShares"],["開盤","OpeningPrice","Open"],["最高","HighestPrice","High"],["最低","LowestPrice","Low"],["收盤","ClosingPrice","Close"])
+    ]
+    rows=[]; meta={}
+    for market,url,ck,vk,ok,hk,lk,cl in specs:
+        try:
+            r=S.get(url,timeout=35); r.raise_for_status(); data=r.json()
+            if not isinstance(data,list): raise ValueError("非列表行情")
+            n=0
+            for x in data:
+                code=first(x,ck)
+                if not code: continue
+                vals=[getnum(first(x,k)) for k in (ok,hk,lk,cl,vk)]
+                op,hi,lo,close,vol=vals
+                if close is None or vol is None: continue
+                rows.append({"code":str(code).strip().zfill(4),"market":market,
+                    "Open":op if op is not None else close,"High":hi if hi is not None else close,
+                    "Low":lo if lo is not None else close,"Close":close,"Volume":vol})
+                n+=1
+            meta[market]={"available":n>0,"count":n,"error":None}
+        except Exception as e: meta[market]={"available":False,"count":0,"error":str(e)}
+    return rows,meta
+
+def overlay_official_quotes(price_frames, stocks):
+    quotes,meta=fetch_official_daily_quotes()
+    qmap={q["code"]:q for q in quotes}
+    symbol_by_code={str(r.code):r.symbol for r in stocks.itertuples()}
+    today=pd.Timestamp(datetime.now(timezone(timedelta(hours=8))).date())
+    updated=0
+    for code,q in qmap.items():
+        sym=symbol_by_code.get(code)
+        key=code
+        if not sym or key not in price_frames: continue
+        d=price_frames[key].copy()
+        ix=pd.to_datetime(d.index)
+        if getattr(ix,"tz",None) is not None: ix=ix.tz_localize(None)
+        d.index=ix
+        bar=pd.DataFrame([{k:q[k] for k in ["Open","High","Low","Close","Volume"]}],index=[today])
+        d=d[~d.index.normalize().isin([today])]
+        price_frames[key]=pd.concat([d,bar]).sort_index()
+        updated+=1
+    return updated,meta
+
+def fetch_official_taiex_history():
+    """Fetch official monthly TAIEX daily closes from TWSE."""
+    today=datetime.now(timezone(timedelta(hours=8))).date()
+    collected=[]
+    for back in range(6):
+        month=(today.replace(day=1)-timedelta(days=back*28)).replace(day=1)
+        url=f"https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?response=json&date={month.strftime('%Y%m01')}"
+        try:
+            r=S.get(url,timeout=25); r.raise_for_status(); payload=r.json()
+            fields=payload.get("fields",[]); data=payload.get("data",[])
+            for row in data:
+                x=dict(zip(fields,row)) if isinstance(row,list) else row
+                dv=first(x,["日期","Date"]); cv=getnum(first(x,["收盤指數","Closing Index","Close"]))
+                if dv and cv is not None:
+                    ds=str(dv).replace("/","")
+                    if len(ds)==7: ds=str(int(ds[:3])+1911)+ds[3:]
+                    if len(ds)==8: collected.append((pd.to_datetime(ds,format="%Y%m%d"),cv))
+        except Exception: continue
+    if not collected: return None
+    out=pd.Series(dict(collected)).sort_index()
+    return out[~out.index.duplicated(keep="last")]
+
+
 def fetch_market_index():
     try:
-        raw=yf.download('^TWII',period='3mo',interval='1d',auto_adjust=False,progress=False,threads=False,timeout=25)
-        if raw is None or raw.empty: return {'above_ma5':None,'error':'empty index response'}
-        if isinstance(raw.columns,pd.MultiIndex):
-            cols=[c for c in raw.columns if 'Close' in c]
-            if not cols: raise ValueError('Close column missing')
-            s=raw[cols[0]]
-        else:
-            if 'Close' not in raw.columns: raise ValueError('Close column missing')
-            s=raw['Close']
-        if isinstance(s,pd.DataFrame): s=s.iloc[:,0]
-        s=pd.to_numeric(s,errors='coerce').dropna()
-        if len(s)<5: return {'above_ma5':None,'error':'fewer than 5 observations'}
-        ma5=float(s.rolling(5).mean().iloc[-1]); ma20=float(s.rolling(20).mean().iloc[-1]) if len(s)>=20 else None
-        close=float(s.iloc[-1]); ret5=float(s.pct_change(5).iloc[-1]*100) if len(s)>=6 else None
-        return {'above_ma5':bool(close>ma5),'above_ma20':bool(close>ma20) if ma20 else None,
-                'return_5d_pct':round(ret5,2) if ret5 is not None else None,
-                'date':str(s.index[-1].date()),'close':round(close,2),'ma5':round(ma5,2),
-                'ma20':round(ma20,2) if ma20 else None,'error':None}
-    except Exception as e: return {'above_ma5':None,'error':str(e)}
+        series=fetch_official_taiex_history()
+        source="TWSE official TAIEX"
+        if series is None or series.empty:
+            raw=yf.download("^TWII",period="6mo",interval="1d",auto_adjust=False,progress=False,threads=False,timeout=25)
+            if raw is None or raw.empty: return {"above_ma5":None,"error":"official and Yahoo index data empty"}
+            if isinstance(raw.columns,pd.MultiIndex):
+                cols=[c for c in raw.columns if "Close" in c]
+                if not cols: raise ValueError("Close column missing")
+                series=raw[cols[0]]
+            else: series=raw["Close"]
+            if isinstance(series,pd.DataFrame): series=series.iloc[:,0]
+            source="Yahoo Finance fallback"
+        series=pd.to_numeric(series,errors="coerce").dropna().sort_index()
+        if len(series)<20: return {"above_ma5":None,"error":"fewer than 20 observations","source":source}
+        ma5=float(series.rolling(5).mean().iloc[-1]); ma20=float(series.rolling(20).mean().iloc[-1])
+        close=float(series.iloc[-1]); ret5=float(series.pct_change(5).iloc[-1]*100)
+        return {"above_ma5":bool(close>ma5),"above_ma20":bool(close>ma20),
+            "return_5d_pct":round(ret5,2),"date":str(series.index[-1].date()),
+            "close":round(close,2),"ma5":round(ma5,2),"ma20":round(ma20,2),
+            "source":source,"error":None}
+    except Exception as e: return {"above_ma5":None,"error":str(e)}
 
 def fetch_api_snapshot(url):
     try:
@@ -508,6 +579,21 @@ def main():
                            "市場":"上市" if sym.endswith(".TW") else "上櫃"})
             results.append(result)
         time.sleep(.25)
+    # Replace stale Yahoo final bars with the exchange's official latest daily OHLCV.
+    official_quote_count, official_quote_diag = overlay_official_quotes(price_frames, stocks)
+    results=[]
+    name_by_code=dict(zip(stocks["code"],stocks["name"]))
+    market_by_code=dict(zip(stocks["code"],stocks["market"]))
+    for code,d in price_frames.items():
+        result,reason=evaluate(d)
+        if result is None:
+            stats["condition_rejected"]+=1
+            continue
+        if result["流動性檢查"]!="通過": stats["liquidity_rejected"]+=1
+        if result["技術條件檢查"]!="通過": stats["condition_rejected"]+=1
+        result.update({"股票代號":code,"股票名稱":name_by_code.get(code,""),
+                       "市場":"上市" if market_by_code.get(code)=="twse" else "上櫃"})
+        results.append(result)
     index_raw=yf.download("^TWII",period="6mo",interval="1d",auto_adjust=False,progress=False,threads=False,timeout=30)
     if isinstance(index_raw.columns,pd.MultiIndex):
         index_cols=[c for c in index_raw.columns if "Close" in c]
@@ -532,10 +618,10 @@ def main():
     tpex_margin=extra_diag.get("tpex_margin",{})
     mk=market['above_ma5']; out['大盤站上5日線']=mk
     out.to_csv(os.path.join(OUT,"rebound_candidates.csv"),index=False,encoding="utf-8-sig")
-    diag={"generated_at_taipei":now,"sources":{"universe":[TWSE,TPEX],"historical_prices":"Yahoo Finance chart via yfinance"},
+    diag={"generated_at_taipei":now,"sources":{"universe":[TWSE,TPEX],"historical_prices":"Yahoo Finance history overlaid with latest official TWSE/TPEx daily OHLCV"},
           "statistics":stats,"market_above_ma5":mk,
           "backtest_5d_next_open":{"summary":bt_summary,"trade_log":"output/backtest_trades.csv"},
-          "market_index":market,
+          "market_index":market,"official_daily_quotes":{"updated_symbols":official_quote_count,"feeds":official_quote_diag},
           "entry_gate_policy":{"rule":"market above MA5 and MA20; 5-day index return > -2%; stock close > MA5 >= MA10; volume ratio >=1.0; 3-day return <=5%; otherwise no buy / wait for intraday confirmation","note":"close-only research gate, not a prediction or automatic order"},
           "official_extra_data":{"matched_rows":matched,"feeds":extra_diag},
           
