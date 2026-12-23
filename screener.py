@@ -386,8 +386,11 @@ def score_pv2(results, market):
             available+=15; risk=(entry-stop)/entry+0.006; reward=(target-entry)/entry-0.006; rr=reward/risk if risk>0 else 0
             val=15 if rr>=2 else 11 if rr>=1.5 else 7 if rr>=1 else 2 if rr>0 else 0
             parts["風險報酬與執行(15)"]=val; earned+=val
-        x["代理參考分數(非P_v2)"]=round(earned/available*100,1) if available else None
-        x["代理資料可用權重"]=round(available,1); x["代理資料覆蓋率(%)"]=round(available,1)
+        # Partial proxy inputs must never be normalized into a misleading 0-100 score.
+        x["代理參考分數(非P_v2)"]=None
+        x["代理資料可用權重"]=round(available,1)
+        x["代理資料覆蓋率(%)"]=None
+        x["代理評分說明"]="已停用部分資料正規化分數；缺少正式制度欄位，不產生百分制代理分"
         x["正式P_v2硬性否決狀態"]="無法判定：必要風險資料未完整"
         x["正式P_v2分類門檻狀態"]="未通過驗證：原始分類門檻所需資料不足"
         x["正式P_v2資格"]="不列入正式合格名單"
@@ -519,11 +522,11 @@ def main():
     market=fetch_market_index()
     score_pv2(results,market)
     stats["qualified_before_top_n"]=len(results)
-    cols=["股票代號","股票名稱","市場","初篩狀態","流動性檢查","技術條件檢查","技術條件分數(19分制)","超跌分數","反彈確認分數","P_v2總分(100分)","代理參考分數(非P_v2)","正式P_v2硬性否決狀態","正式P_v2分類門檻狀態","正式P_v2資格","P_v2評分狀態","代理資料可用權重","代理資料覆蓋率(%)","市場環境代理(15)","月營收代理(15)","外資1/5/10日籌碼代理(20)","價量結構(25)","技術指標(10)","風險報酬與執行(15)","技術反彈分數(10分制)","月營收年增率(%)","EPS資料","外資1日買賣超(張)","外資5日買賣超(張)","外資10日買賣超(張)","外資5日資料筆數","外資10日資料筆數","外資5日狀態","外資10日狀態","外資累計資料日期","投信買賣超(張)","自營商買賣超(張)","融資餘額","融券餘額","重大訊息資料筆數","官方資料對應狀態","完整P_v2尚缺項目","大盤風險狀態","反彈確認狀態","隔日風險等級","隔日進場狀態","進場確認條件","入選原因","資料日期","進場參考(收盤參考非即時)","停損參考(需人工確認)","目標1參考","目標2參考",
+    cols=["股票代號","股票名稱","市場","初篩狀態","流動性檢查","技術條件檢查","技術條件分數(19分制)","超跌分數","反彈確認分數","P_v2總分(100分)","代理參考分數(非P_v2)","正式P_v2硬性否決狀態","正式P_v2分類門檻狀態","正式P_v2資格","P_v2評分狀態","代理資料可用權重","代理資料覆蓋率(%)","代理評分說明","市場環境代理(15)","月營收代理(15)","外資1/5/10日籌碼代理(20)","價量結構(25)","技術指標(10)","風險報酬與執行(15)","技術反彈分數(10分制)","月營收年增率(%)","EPS資料","外資1日買賣超(張)","外資5日買賣超(張)","外資10日買賣超(張)","外資5日資料筆數","外資10日資料筆數","外資5日狀態","外資10日狀態","外資累計資料日期","投信買賣超(張)","自營商買賣超(張)","融資餘額","融券餘額","重大訊息資料筆數","官方資料對應狀態","完整P_v2尚缺項目","大盤風險狀態","反彈確認狀態","隔日風險等級","隔日進場狀態","進場確認條件","入選原因","資料日期","進場參考(收盤參考非即時)","停損參考(需人工確認)","目標1參考","目標2參考",
           "收盤","MA5","MA10","MA20","BIAS20(%)","RSI6","量比","近3日漲跌(%)","5日均成交額(萬)","20日均成交額(億)"]
     out=pd.DataFrame(results)
     if out.empty:out=pd.DataFrame(columns=cols)
-    else:out=out.sort_values(["技術條件分數(19分制)","代理參考分數(非P_v2)"],ascending=[False,False],na_position="last").head(TOP_N).reindex(columns=cols)
+    else:out=out.sort_values(["技術條件分數(19分制)","超跌分數","反彈確認分數"],ascending=[False,False,False],na_position="last").head(TOP_N).reindex(columns=cols)
     twse_t86=extra_diag.get("twse_inst",{})
     tpex_inst=extra_diag.get("tpex_inst",{})
     tpex_margin=extra_diag.get("tpex_margin",{})
