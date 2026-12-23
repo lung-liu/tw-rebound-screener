@@ -407,25 +407,35 @@ def score_pv2(results, market):
         x["進場確認條件"]="大盤未觸發風險；收盤>MA5>=MA10；量比>=1；近3日漲幅<=5%；次日盤中確認支撐與量價"
     return results
 
-def backtest_entry_gate(price_frames, cost_pct=0.006, hold_days=5):
-    # Point-in-time simulation: signal uses day t close data; entry is day t+1 open;
-    # outcome is measured only over subsequent sessions. No same-day close execution.
+def backtest_entry_gate(price_frames, market_series=None, cost_pct=0.006, hold_days=5):
+    # Point-in-time: signal at day t close, enter day t+1 open.
     trades=[]
+    if market_series is not None:
+        ms=pd.to_numeric(market_series,errors="coerce").dropna().sort_index()
+        m5=ms.rolling(5).mean(); m20=ms.rolling(20).mean(); mret5=ms.pct_change(5)*100
+    else:
+        ms=pd.Series(dtype=float); m5=m20=mret5=ms
     for code,d0 in price_frames.items():
         d=frame_for(d0,"")
         if len(d)<80: continue
         c=d["Close"]; v=d["Volume"]
         ma5=c.rolling(5).mean(); ma10=c.rolling(10).mean()
-        volratio=v/v.rolling(5).mean()
-        ret3=c.pct_change(3)*100
+        volratio=v/v.rolling(5).mean(); ret3=c.pct_change(3)*100
         turnover=(c*v).rolling(5).mean()
         for i in range(60,len(d)-hold_days-1):
-            signal=(pd.notna(ma5.iloc[i]) and pd.notna(ma10.iloc[i])
-                    and c.iloc[i]>ma5.iloc[i]>=ma10.iloc[i]
-                    and pd.notna(volratio.iloc[i]) and volratio.iloc[i]>=1.0
-                    and pd.notna(ret3.iloc[i]) and ret3.iloc[i]<=5
-                    and pd.notna(turnover.iloc[i]) and turnover.iloc[i]>=MIN_TURNOVER)
-            if not signal: continue
+            stock_signal=(pd.notna(ma5.iloc[i]) and pd.notna(ma10.iloc[i])
+                and c.iloc[i]>ma5.iloc[i]>=ma10.iloc[i]
+                and pd.notna(volratio.iloc[i]) and volratio.iloc[i]>=1.0
+                and pd.notna(ret3.iloc[i]) and ret3.iloc[i]<=5
+                and pd.notna(turnover.iloc[i]) and turnover.iloc[i]>=MIN_TURNOVER)
+            if not stock_signal: continue
+            day=d.index[i]
+            mclose=ms.asof(day) if len(ms) else np.nan
+            m5v=m5.asof(day) if len(ms) else np.nan
+            m20v=m20.asof(day) if len(ms) else np.nan
+            mr=mret5.asof(day) if len(ms) else np.nan
+            market_gate=(pd.notna(mclose) and pd.notna(m5v) and pd.notna(m20v)
+                and mclose>m5v and mclose>m20v and pd.notna(mr) and mr>-2)
             entry=float(d["Open"].iloc[i+1])
             if not np.isfinite(entry) or entry<=0: continue
             future=d.iloc[i+1:i+1+hold_days]
@@ -433,21 +443,28 @@ def backtest_entry_gate(price_frames, cost_pct=0.006, hold_days=5):
             exit_price=float(future["Close"].iloc[-1])
             net=(exit_price/entry-1-cost_pct)*100
             mae=(float(future["Low"].min())/entry-1-cost_pct)*100
-            trades.append({"股票代號":code,"訊號日期":str(d.index[i].date()),
-                           "進場日期":str(d.index[i+1].date()),"持有交易日":hold_days,
-                           "次日開盤進場":round(entry,2),"第5日收盤":round(exit_price,2),
-                           "5日淨報酬(%)":round(net,2),"期間最大不利幅度(%)":round(mae,2)})
+            trades.append({"股票代號":code,"訊號日期":str(day.date()),
+                "進場日期":str(d.index[i+1].date()),"持有交易日":hold_days,
+                "市場閘門通過":bool(market_gate),
+                "指數收盤":round(float(mclose),2) if pd.notna(mclose) else None,
+                "指數MA5":round(float(m5v),2) if pd.notna(m5v) else None,
+                "指數MA20":round(float(m20v),2) if pd.notna(m20v) else None,
+                "指數近5日漲跌(%)":round(float(mr),2) if pd.notna(mr) else None,
+                "次日開盤進場":round(entry,2),"第5日收盤":round(exit_price,2),
+                "5日淨報酬(%)":round(net,2),"期間最大不利幅度(%)":round(mae,2)})
     td=pd.DataFrame(trades)
-    if td.empty:
-        summary={"trade_count":0,"win_rate_pct":None,"avg_net_return_pct":None,
-                 "median_net_return_pct":None,"avg_mae_pct":None,
-                 "note":"樣本不足或沒有符合訊號；不可據此判斷策略有效"}
-    else:
-        summary={"trade_count":int(len(td)),"win_rate_pct":round(float((td["5日淨報酬(%)"]>0).mean()*100),2),
-                 "avg_net_return_pct":round(float(td["5日淨報酬(%)"].mean()),2),
-                 "median_net_return_pct":round(float(td["5日淨報酬(%)"].median()),2),
-                 "avg_mae_pct":round(float(td["期間最大不利幅度(%)"].mean()),2),
-                 "note":"歷史訊號樣本；使用次日開盤進場、持有5日收盤退出，扣除單趟估計成本0.6%；未含市場閘門的歷史逐日重建，非未來績效保證"}
+    def summarize(frame,label):
+        if frame.empty:
+            return {"trade_count":0,"win_rate_pct":None,"avg_net_return_pct":None,
+                "median_net_return_pct":None,"avg_mae_pct":None,"label":label}
+        return {"trade_count":int(len(frame)),
+            "win_rate_pct":round(float((frame["5日淨報酬(%)"]>0).mean()*100),2),
+            "avg_net_return_pct":round(float(frame["5日淨報酬(%)"].mean()),2),
+            "median_net_return_pct":round(float(frame["5日淨報酬(%)"].median()),2),
+            "avg_mae_pct":round(float(frame["期間最大不利幅度(%)"].mean()),2),"label":label}
+    summary={"without_market_gate":summarize(td,"未套用歷史大盤閘門"),
+        "with_market_gate":summarize(td[td["市場閘門通過"]],"套用歷史大盤閘門"),
+        "note":"訊號日收盤判斷、次日開盤進場、5日後收盤退出；成本估計0.6%。尚未模擬停損/目標價。"}
     return td,summary
 
 
@@ -475,7 +492,14 @@ def main():
                            "市場":"上市" if sym.endswith(".TW") else "上櫃"})
             results.append(result)
         time.sleep(.25)
-    bt_rows,bt_summary=backtest_entry_gate(price_frames)
+    index_raw=yf.download("^TWII",period="6mo",interval="1d",auto_adjust=False,progress=False,threads=False,timeout=30)
+    if isinstance(index_raw.columns,pd.MultiIndex):
+        index_cols=[c for c in index_raw.columns if "Close" in c]
+        market_series=index_raw[index_cols[0]] if index_cols else None
+    else:
+        market_series=index_raw["Close"] if "Close" in index_raw.columns else None
+    if isinstance(market_series,pd.DataFrame): market_series=market_series.iloc[:,0]
+    bt_rows,bt_summary=backtest_entry_gate(price_frames,market_series)
     bt_rows.to_csv(os.path.join(OUT,"backtest_trades.csv"),index=False,encoding="utf-8-sig")
     raw_extra,extra_diag=fetch_extra_data()
     matched=merge_extra(results,raw_extra)
@@ -487,9 +511,9 @@ def main():
     out=pd.DataFrame(results)
     if out.empty:out=pd.DataFrame(columns=cols)
     else:out=out.sort_values("代理參考分數(非P_v2)",ascending=False,na_position="last").head(TOP_N).reindex(columns=cols)
-    twse_t86=fetch_api_snapshot('https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date='+datetime.now(timezone(timedelta(hours=8))).strftime('%Y%m%d')+'&selectType=ALL')
-    tpex_inst=fetch_api_snapshot('https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading')
-    tpex_margin=fetch_api_snapshot('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance')
+    twse_t86=extra_diag.get("twse_inst",{})
+    tpex_inst=extra_diag.get("tpex_inst",{})
+    tpex_margin=extra_diag.get("tpex_margin",{})
     mk=market['above_ma5']; out['大盤站上5日線']=mk
     out.to_csv(os.path.join(OUT,"rebound_candidates.csv"),index=False,encoding="utf-8-sig")
     diag={"generated_at_taipei":now,"sources":{"universe":[TWSE,TPEX],"historical_prices":"Yahoo Finance chart via yfinance"},
