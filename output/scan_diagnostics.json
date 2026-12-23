@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-22T23:03:34+08:00",
+  "generated_at_taipei": "2026-12-23T16:28:00+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -11,29 +11,29 @@
     "universe": 178,
     "downloaded": 178,
     "download_missing": 0,
-    "liquidity_rejected": 13,
-    "condition_rejected": 148,
-    "qualified_before_top_n": 17
+    "liquidity_rejected": 15,
+    "condition_rejected": 159,
+    "qualified_before_top_n": 4
   },
-  "market_above_ma5": true,
+  "market_above_ma5": false,
   "market_index": {
-    "above_ma5": true,
-    "date": "2026-12-22",
-    "close": 38667.49,
-    "ma5": 38351.86,
+    "above_ma5": false,
+    "date": "2026-12-23",
+    "close": 37271.13,
+    "ma5": 38072.59,
     "error": null
   },
   "official_extra_data": {
     "matched_rows": {
       "twse_revenue": 1090,
       "tpex_revenue": 900,
-      "twse_eps": 1091,
-      "tpex_eps": 903,
-      "twse_news": 81,
-      "tpex_news": 62,
-      "tpex_inst": 0,
+      "twse_eps": 1092,
+      "tpex_eps": 0,
+      "twse_news": 107,
+      "tpex_news": 50,
+      "tpex_inst": 866,
       "tpex_margin": 930,
-      "twse_inst": 15612,
+      "twse_inst": 14398,
       "twse_margin": 1321
     },
     "feeds": {
@@ -85,9 +85,9 @@
       },
       "twse_eps": {
         "available": true,
-        "count": 1091,
+        "count": 1092,
         "sample": {
-          "出表日期": "1151222",
+          "出表日期": "1151223",
           "年度": "115",
           "季別": "3",
           "公司代號": "1101",
@@ -105,39 +105,24 @@
         "url": "https://openapi.twse.com.tw/v1/opendata/t187ap14_L"
       },
       "tpex_eps": {
-        "available": true,
-        "count": 903,
-        "sample": {
-          "Date": "1151222",
-          "Year": "115",
-          "季別": "3",
-          "SecuritiesCompanyCode": "1240",
-          "CompanyName": "茂生農經股份有限公司",
-          "產業別": "農業科技",
-          "基本每股盈餘": "3.63",
-          "普通股每股面額": "新台幣                 10.0000元",
-          "營業收入": "2217728.00",
-          "營業利益": "127449.00",
-          "營業外收入及支出": "68666.00",
-          "稅後淨利": "169037.00"
-        },
-        "tables_debug": null,
-        "error": null,
+        "available": false,
+        "count": 0,
+        "error": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out.",
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap14_O"
       },
       "twse_news": {
         "available": true,
-        "count": 111,
+        "count": 163,
         "sample": {
-          "出表日期": "1151222",
-          "發言日期": "1151221",
-          "發言時間": "65008",
-          "公司代號": "2882",
-          "公司名稱": "國泰金",
-          "主旨 ": "代子公司國泰世華銀行公告網路服務疑似遭受駭客攻擊",
+          "出表日期": "1151223",
+          "發言日期": "1151222",
+          "發言時間": "62014",
+          "公司代號": "2327",
+          "公司名稱": "國巨*",
+          "主旨 ": "本公司網路資安事件說明",
           "符合條款": "第26款",
           "事實發生日": "1151220",
-          "說明": "1.事實發生日:115/12/20\n2.發生緣由:本公司部分網路服務遭駭客攻擊，經評估對公司營運不受影響。\n3.處理過程:本行偵測到網路銀行與智能助理阿發服務遭到駭客攻擊，本行已成功　\n阻擋並暫停網路銀行網頁版與智能助理阿發個人化服務，同時已委請外部第三方\n資訊安全技術公司及專家進行資訊安全事故調查，後續依程序向主管機關通報。\n4.預計可能損失或影響:無客戶資產損失及個資外洩等情事，本公司將積極會同\n技術專家協助調查，公司營運及資訊安全不受影響。\n5.可能獲得保險理賠之金額:不適用\n6.改善情形及未來因應措施:本公司將偕同顧問檢視資安防護措施，持續升級資安\n防護機制，確保資訊安全。\n7.其他應敘明事項:無"
+          "說明": "1.事實發生日:115/12/20\n2.發生緣由:本公司偵測到資安事件\n3.處理過程:本公司部分雲端資料庫系統疑似遭受非法侵入，已於偵測到可疑網路攻擊的\n第一時間啟動資安防禦機制及系統備援作業，並協同外部專業資安技術團隊共同處置，\n目前事件已獲得有效控制，並未發現個資外洩或營運受重大影響之跡象。\n4.預計可能損失或影響:目前評估對公司營運與財務狀況無重大影響。\n5.可能獲得保險理賠之金額:不適用\n6.改善情形及未來因應措施:後續將持續加強資訊安全監控與防護管理機制，以確保資訊\n安全。\n7.其他應敘明事項:無"
         },
         "tables_debug": null,
         "error": null,
@@ -145,26 +130,49 @@
       },
       "tpex_news": {
         "available": true,
-        "count": 87,
+        "count": 69,
         "sample": {
-          "Date": "1151222",
-          "發言日期": "1151221",
-          "發言時間": "70002",
-          "SecuritiesCompanyCode": "3489",
-          "CompanyName": "長耀地產",
-          "主旨": "公告本公司名稱由「森寶開發股份有限公司」更名為 \r\n「長耀地產投資股份有限公司」，公告期間：\r\n115年11月4日至116年2月3日",
-          "符合條款": "第53款",
-          "事實發生日": "1151103",
-          "說明": "1.事實發生日：民國115年11月03日\r\n2.公司名稱：長耀地產投資股份有限公司(原名：森寶開發股份有限公司)\r\n3.與公司關係(請輸入本公司或子公司)：本公司\r\n4.相互持股比例：不適用\r\n5.發生緣由：\r\n(1)公司名稱變更核准日期/事實發生日：民國115年11月03日\r\n(2)公司名稱變更核准文號：經授商字第11530159830號\r\n(3)更名案股東會決議通過日期：民國115年09月29日\r\n(4)變更前公司名稱：森寶開發股份有限公司\r\n(5)變更後公司名稱：長耀地產投資股份有限公司\r\n(6)變更前公司簡稱：森寶\r\n(7)變更後公司簡稱：長耀地產\r\n6.因應措施：無\r\n7.其他應敘明事項：(1)本公司於115年11月4日取得經濟部核准變更登記函。 \r\n(2)本公司股票簡稱變動為「長耀地產」，股票代號未變動仍為「3489」。\r\n(3)本公司英文名稱變更為「Ever Glory Real Estate Investment Co., Ltd.」 \r\n(4)有關本公司更名全面換發有價證券等相關事宜，俟日期確定後，另行公告。\r\n(5)依據「財團法人中華民國證券櫃檯買賣中心證券商營業處所買賣有價證券業務規\r\n則」第九條之一規定，連續公告三個月。"
+          "Date": "1151223",
+          "發言日期": "1151222",
+          "發言時間": "53752",
+          "SecuritiesCompanyCode": "7547",
+          "CompanyName": "碩網",
+          "主旨": "公告本公司115年第4季員工認股權憑證轉換普通股增資基準日",
+          "符合條款": "第11款",
+          "事實發生日": "1151221",
+          "說明": "1.董事會決議日期:115/12/21\n2.增資資金來源:員工認股權憑證執行轉換\n3.是否採總括申報發行新股(是，請併敘明預定發行期間/否):否\n4.全案發行總金額及股數(如屬盈餘或公積轉增資，發行股數則不含配發給員工部分):\n不適用。\n5.採總括申報發行新股案件，本次發行金額及股數:不適用。\n6.採總括申報發行新股案件，本次發行後，剩餘之金額及股數餘額:不適用。\n7.每股面額:新台幣10元整。\n8.發行價格:新台幣10元整。\n9.員工認購股數或配發金額:20,000股\n10.公開銷售股數:不適用。\n11.原股東認購或無償配發比例(請註明暫定每仟股認購或配發股數):不適用。\n12.畸零股及逾期未認購股份之處理方式:不適用。\n13.本次發行新股之權利義務:與已發行普通股相同，並採無實體發行。\n14.本次增資資金用途:本次增資目的為吸引及留住公司所需人才。\n15.現金減資後再行募資之合理性及必要性\n(募資當年度及前一年度有辦理現金減資者適用):不適用。\n16.其他應敘明事項:\n(1)本次員工認股權憑證轉換普通股之增資基準日訂為115年12月21日，\n並依法令規定辦理相關變更登記事宜。\n(2)變更後本公司實收資本額為新台幣339,830,000元，計33,983,000股。"
         },
         "tables_debug": null,
         "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O"
       },
       "tpex_inst": {
-        "available": false,
-        "count": 0,
-        "error": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out.",
+        "available": true,
+        "count": 866,
+        "sample": {
+          "Date": "1151223",
+          "SecuritiesCompanyCode": "00411A",
+          "CompanyName": "主動統一前沿科技",
+          "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Buy": "136000",
+          " Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Sell": "1975700",
+          "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Difference": "-1839700",
+          "Foreign Dealers-Total Buy": "0",
+          "Foreign Dealers-TotalSell": "0",
+          "ForeignDealers-Difference": "0",
+          "ForeignInvestorsIncludeMainlandAreaInvestors-TotalBuy": "136000",
+          "ForeignInvestorsIncludeMainlandAreaInvestors-TotalSell": "1975700",
+          "ForeignInvestorsInclude MainlandAreaInvestors-Difference": "-1839700",
+          "SecuritiesInvestmentTrustCompanies-TotalBuy": "0",
+          "SecuritiesInvestmentTrustCompanies-TotalSell": "0",
+          "SecuritiesInvestmentTrustCompanies-Difference": "0",
+          "Dealers-TotalBuy": "3305000",
+          "Dealers-TotalSell": "2487857",
+          "Dealers-Difference": "817143",
+          "Dealers -TotalSell": "2487857",
+          "TotalDifference": "-1022557"
+        },
+        "tables_debug": null,
+        "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading"
       },
       "tpex_margin": {
@@ -199,36 +207,36 @@
       },
       "twse_inst": {
         "available": true,
-        "count": 15612,
+        "count": 14398,
         "sample": {
-          "證券代號": "00981A",
-          "證券名稱": "主動統一台股增長",
-          "外陸資買進股數(不含外資自營商)": "78,245,454",
-          "外陸資賣出股數(不含外資自營商)": "52,146,100",
-          "外陸資買賣超股數(不含外資自營商)": "26,099,354",
+          "證券代號": "5388",
+          "證券名稱": "中磊            ",
+          "外陸資買進股數(不含外資自營商)": "40,717,294",
+          "外陸資賣出股數(不含外資自營商)": "18,630,388",
+          "外陸資買賣超股數(不含外資自營商)": "22,086,906",
           "外資自營商買進股數": "0",
           "外資自營商賣出股數": "0",
           "外資自營商買賣超股數": "0",
-          "投信買進股數": "0",
-          "投信賣出股數": "0",
-          "投信買賣超股數": "0",
-          "自營商買賣超股數": "-4,704,071",
-          "自營商買進股數(自行買賣)": "3,575,000",
-          "自營商賣出股數(自行買賣)": "6,186,000",
-          "自營商買賣超股數(自行買賣)": "-2,611,000",
-          "自營商買進股數(避險)": "18,547,848",
-          "自營商賣出股數(避險)": "20,640,919",
-          "自營商買賣超股數(避險)": "-2,093,071",
-          "三大法人買賣超股數": "21,395,283"
+          "投信買進股數": "970,000",
+          "投信賣出股數": "7,000",
+          "投信買賣超股數": "963,000",
+          "自營商買賣超股數": "314,616",
+          "自營商買進股數(自行買賣)": "2,181,901",
+          "自營商賣出股數(自行買賣)": "1,931,061",
+          "自營商買賣超股數(自行買賣)": "250,840",
+          "自營商買進股數(避險)": "309,012",
+          "自營商賣出股數(避險)": "245,236",
+          "自營商買賣超股數(避險)": "63,776",
+          "三大法人買賣超股數": "23,364,522"
         },
         "tables_debug": null,
         "error": null,
-        "url": "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=20261222&selectType=ALL",
-        "selected_date": "20261222",
+        "url": "https://www.twse.com.tw/rwd/zh/fund/T86?response=json&date=20261223&selectType=ALL",
+        "selected_date": "20261223",
         "attempts": [
           {
-            "date": "20261222",
-            "count": 15612,
+            "date": "20261223",
+            "count": 14398,
             "error": null
           }
         ]
@@ -236,7 +244,6 @@
       "twse_inst_history": {
         "available": true,
         "trading_dates": [
-          "20261209",
           "20261210",
           "20261211",
           "20261214",
@@ -245,10 +252,16 @@
           "20261217",
           "20261218",
           "20261221",
-          "20261222"
+          "20261222",
+          "20261223"
         ],
         "day_count": 10,
         "attempts": [
+          {
+            "date": "20261223",
+            "count": 14398,
+            "error": null
+          },
           {
             "date": "20261222",
             "count": 15612,
@@ -312,11 +325,6 @@
           {
             "date": "20261210",
             "count": 13715,
-            "error": null
-          },
-          {
-            "date": "20261209",
-            "count": 13835,
             "error": null
           }
         ],
@@ -401,6 +409,11 @@
         "url": "https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?response=json&date=20261222&selectType=ALL",
         "selected_date": "20261222",
         "attempts": [
+          {
+            "date": "20261223",
+            "count": 0,
+            "error": null
+          },
           {
             "date": "20261222",
             "count": 1321,
