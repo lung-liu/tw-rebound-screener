@@ -407,64 +407,73 @@ def score_pv2(results, market):
         x["進場確認條件"]="大盤未觸發風險；收盤>MA5>=MA10；量比>=1；近3日漲幅<=5%；次日盤中確認支撐與量價"
     return results
 
-def backtest_entry_gate(price_frames, market_series=None, cost_pct=0.006, hold_days=5):
-    # Point-in-time: signal at day t close, enter day t+1 open.
+def backtest_entry_gate(price_frames, market_series=None, cost_pct=0.006):
+    # Signal at close t; enter next open. Conservative intraday tie-break: stop first.
     trades=[]
     if market_series is not None:
         ms=pd.to_numeric(market_series,errors="coerce").dropna().sort_index()
-        m5=ms.rolling(5).mean(); m20=ms.rolling(20).mean(); mret5=ms.pct_change(5)*100
+        m5=ms.rolling(5).mean(); m20=ms.rolling(20).mean(); mr5=ms.pct_change(5)*100
     else:
-        ms=pd.Series(dtype=float); m5=m20=mret5=ms
+        ms=pd.Series(dtype=float); m5=m20=mr5=ms
     for code,d0 in price_frames.items():
         d=frame_for(d0,"")
         if len(d)<80: continue
-        c=d["Close"]; v=d["Volume"]
+        c,v=d.Close,d.Volume
         ma5=c.rolling(5).mean(); ma10=c.rolling(10).mean()
-        volratio=v/v.rolling(5).mean(); ret3=c.pct_change(3)*100
+        vr=v/v.rolling(5).mean(); ret3=c.pct_change(3)*100
         turnover=(c*v).rolling(5).mean()
-        for i in range(60,len(d)-hold_days-1):
-            stock_signal=(pd.notna(ma5.iloc[i]) and pd.notna(ma10.iloc[i])
-                and c.iloc[i]>ma5.iloc[i]>=ma10.iloc[i]
-                and pd.notna(volratio.iloc[i]) and volratio.iloc[i]>=1.0
+        for i in range(60,len(d)-16):
+            signal=(c.iloc[i]>ma5.iloc[i]>=ma10.iloc[i] and pd.notna(vr.iloc[i]) and vr.iloc[i]>=1
                 and pd.notna(ret3.iloc[i]) and ret3.iloc[i]<=5
                 and pd.notna(turnover.iloc[i]) and turnover.iloc[i]>=MIN_TURNOVER)
-            if not stock_signal: continue
+            if not signal: continue
             day=d.index[i]
-            mclose=ms.asof(day) if len(ms) else np.nan
+            mc=ms.asof(day) if len(ms) else np.nan
             m5v=m5.asof(day) if len(ms) else np.nan
             m20v=m20.asof(day) if len(ms) else np.nan
-            mr=mret5.asof(day) if len(ms) else np.nan
-            market_gate=(pd.notna(mclose) and pd.notna(m5v) and pd.notna(m20v)
-                and mclose>m5v and mclose>m20v and pd.notna(mr) and mr>-2)
-            entry=float(d["Open"].iloc[i+1])
+            mrv=mr5.asof(day) if len(ms) else np.nan
+            gate=(pd.notna(mc) and pd.notna(m5v) and pd.notna(m20v) and mc>m5v and mc>m20v and pd.notna(mrv) and mrv>-2)
+            entry=float(d.Open.iloc[i+1])
             if not np.isfinite(entry) or entry<=0: continue
-            future=d.iloc[i+1:i+1+hold_days]
-            if len(future)<hold_days: continue
-            exit_price=float(future["Close"].iloc[-1])
-            net=(exit_price/entry-1-cost_pct)*100
-            mae=(float(future["Low"].min())/entry-1-cost_pct)*100
-            trades.append({"股票代號":code,"訊號日期":str(day.date()),
-                "進場日期":str(d.index[i+1].date()),"持有交易日":hold_days,
-                "市場閘門通過":bool(market_gate),
-                "指數收盤":round(float(mclose),2) if pd.notna(mclose) else None,
-                "指數MA5":round(float(m5v),2) if pd.notna(m5v) else None,
-                "指數MA20":round(float(m20v),2) if pd.notna(m20v) else None,
-                "指數近5日漲跌(%)":round(float(mr),2) if pd.notna(mr) else None,
-                "次日開盤進場":round(entry,2),"第5日收盤":round(exit_price,2),
-                "5日淨報酬(%)":round(net,2),"期間最大不利幅度(%)":round(mae,2)})
+            stop=min(float(d.Low.iloc[i]),entry*0.95)
+            stop=min(stop,entry*0.97) if stop>=entry else stop
+            # Avoid unrealistically wide stops; 5% cap is the defined risk boundary.
+            stop=max(stop,entry*0.95)
+            for horizon in (3,5,10,15):
+                future=d.iloc[i+1:i+1+horizon]
+                if len(future)<horizon: continue
+                target=entry*1.05
+                exit_px=float(future.Close.iloc[-1]); exit_day=future.index[-1]
+                exit_reason="期限收盤"
+                for _,bar in future.iterrows():
+                    if float(bar.Open)<=stop:
+                        exit_px=float(bar.Open); exit_day=bar.name; exit_reason="跳空跌破停損"; break
+                    hit_stop=float(bar.Low)<=stop
+                    hit_target=float(bar.High)>=target
+                    if hit_stop:
+                        exit_px=stop; exit_day=bar.name; exit_reason="停損"; break
+                    if hit_target:
+                        exit_px=target; exit_day=bar.name; exit_reason="達5%目標"; break
+                net=(exit_px/entry-1-cost_pct)*100
+                adverse=(float(future.Low.min())/entry-1)*100
+                trades.append({"代號":code,"訊號日":str(day.date()),"進場日":str(d.index[i+1].date()),
+                    "持有上限":horizon,"市場閘門":bool(gate),"進場價":round(entry,2),
+                    "停損價":round(stop,2),"目標價":round(target,2),"出場日":str(exit_day.date()),
+                    "出場原因":exit_reason,"淨報酬(%)":round(net,2),
+                    "持有期最低價回撤(%)":round(adverse,2)})
     td=pd.DataFrame(trades)
-    def summarize(frame,label):
-        if frame.empty:
-            return {"trade_count":0,"win_rate_pct":None,"avg_net_return_pct":None,
-                "median_net_return_pct":None,"avg_mae_pct":None,"label":label}
-        return {"trade_count":int(len(frame)),
-            "win_rate_pct":round(float((frame["5日淨報酬(%)"]>0).mean()*100),2),
-            "avg_net_return_pct":round(float(frame["5日淨報酬(%)"].mean()),2),
-            "median_net_return_pct":round(float(frame["5日淨報酬(%)"].median()),2),
-            "avg_mae_pct":round(float(frame["期間最大不利幅度(%)"].mean()),2),"label":label}
-    summary={"without_market_gate":summarize(td,"未套用歷史大盤閘門"),
-        "with_market_gate":summarize(td[td["市場閘門通過"]],"套用歷史大盤閘門"),
-        "note":"訊號日收盤判斷、次日開盤進場、5日後收盤退出；成本估計0.6%。尚未模擬停損/目標價。"}
+    def stats(frame):
+        if frame.empty: return {"筆數":0,"勝率(%)":None,"平均淨報酬(%)":None,"中位數淨報酬(%)":None,"平均最大不利幅度(%)":None}
+        return {"筆數":len(frame),"勝率(%)":round(float((frame["淨報酬(%)"]>0).mean()*100),2),
+            "平均淨報酬(%)":round(float(frame["淨報酬(%)"].mean()),2),
+            "中位數淨報酬(%)":round(float(frame["淨報酬(%)"].median()),2),
+            "平均最大不利幅度(%)":round(float(frame["持有期最低價回撤(%)"].mean()),2)}
+    summary={}
+    if not td.empty:
+        for h in (3,5,10,15):
+            part=td[td["持有上限"]==h]
+            summary[str(h)+"日"]={"未套用大盤閘門":stats(part),"套用大盤閘門":stats(part[part["市場閘門"]])}
+    summary["規則"]="訊號日收盤、次日開盤進場；停損為訊號日低點與5%風險界線中較接近者；目標+5%；同日同時觸及停損/目標採保守停損先；跳空停損按開盤價；成本0.6%。"
     return td,summary
 
 
