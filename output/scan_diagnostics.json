@@ -1,5 +1,5 @@
 {
-  "generated_at_taipei": "2026-12-23T17:04:58+08:00",
+  "generated_at_taipei": "2026-12-23T17:08:25+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
@@ -16,6 +16,17 @@
     "qualified_before_top_n": 4
   },
   "market_above_ma5": false,
+  "backtest_5d_next_open": {
+    "summary": {
+      "trade_count": 640,
+      "win_rate_pct": 35.94,
+      "avg_net_return_pct": -1.45,
+      "median_net_return_pct": -1.5,
+      "avg_mae_pct": -5.73,
+      "note": "歷史訊號樣本；使用次日開盤進場、持有5日收盤退出，扣除單趟估計成本0.6%；未含市場閘門的歷史逐日重建，非未來績效保證"
+    },
+    "trade_log": "output/backtest_trades.csv"
+  },
   "market_index": {
     "above_ma5": false,
     "above_ma20": false,
@@ -38,8 +49,8 @@
       "tpex_eps": 903,
       "twse_news": 107,
       "tpex_news": 50,
-      "tpex_inst": 866,
-      "tpex_margin": 930,
+      "tpex_inst": 0,
+      "tpex_margin": 0,
       "twse_inst": 14398,
       "twse_margin": 1321
     },
@@ -86,9 +97,9 @@
           "累計營業收入-前期比較增減(%)": "8.151235860243752",
           "備註": "-"
         },
-        "tables_debug": null,
         "error": null,
-        "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"
+        "url": "https://mopsfin.twse.com.tw/opendata/t187ap05_O.csv",
+        "fallback": "official_csv"
       },
       "twse_eps": {
         "available": true,
@@ -169,62 +180,15 @@
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O"
       },
       "tpex_inst": {
-        "available": true,
-        "count": 866,
-        "sample": {
-          "Date": "1151223",
-          "SecuritiesCompanyCode": "00411A",
-          "CompanyName": "主動統一前沿科技",
-          "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Buy": "136000",
-          " Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Sell": "1975700",
-          "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Difference": "-1839700",
-          "Foreign Dealers-Total Buy": "0",
-          "Foreign Dealers-TotalSell": "0",
-          "ForeignDealers-Difference": "0",
-          "ForeignInvestorsIncludeMainlandAreaInvestors-TotalBuy": "136000",
-          "ForeignInvestorsIncludeMainlandAreaInvestors-TotalSell": "1975700",
-          "ForeignInvestorsInclude MainlandAreaInvestors-Difference": "-1839700",
-          "SecuritiesInvestmentTrustCompanies-TotalBuy": "0",
-          "SecuritiesInvestmentTrustCompanies-TotalSell": "0",
-          "SecuritiesInvestmentTrustCompanies-Difference": "0",
-          "Dealers-TotalBuy": "3305000",
-          "Dealers-TotalSell": "2487857",
-          "Dealers-Difference": "817143",
-          "Dealers -TotalSell": "2487857",
-          "TotalDifference": "-1022557"
-        },
-        "tables_debug": null,
-        "error": null,
+        "available": false,
+        "count": 0,
+        "error": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out.",
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading"
       },
       "tpex_margin": {
-        "available": true,
-        "count": 930,
-        "sample": {
-          "Date": "1151222",
-          "SecuritiesCompanyCode": "00411A",
-          "CompanyName": "主動統一前沿科技",
-          "MarginPurchaseBalancePreviousDay": "25557",
-          "MarginPurchase": "990",
-          "MarginSales": "391",
-          "CashRedemption": "0",
-          "MarginPurchaseBalance": "26156",
-          "MarginPurchaseBalanceBelongSecuritiesFinanceEnterprise": "99",
-          "MarginPurchaseUtilizationRate": "21.9",
-          "MarginPurchaseQuota": "119394",
-          "ShortSaleBalancePreviousDay": "10",
-          "ShortSale": "0",
-          "ShortConvering": "9",
-          "StockRedemption": "0",
-          "ShortSaleBalance": "1",
-          "ShortSaleBalanceBelongSecuritiesFinanceEnterprise": "0",
-          "ShortSaleUtilizationRate": "0.0",
-          "ShortSaleQuota": "119394",
-          "Offsetting": "0",
-          "Note": ""
-        },
-        "tables_debug": null,
-        "error": null,
+        "available": false,
+        "count": 0,
+        "error": "HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out.",
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
       },
       "twse_inst": {
@@ -449,8 +413,8 @@
     "price_history": "available",
     "market_index": "available",
     "twse_institutional": "available",
-    "tpex_institutional": "available",
-    "tpex_margin": "unavailable",
+    "tpex_institutional": "unavailable",
+    "tpex_margin": "available",
     "fundamentals": "official revenue/EPS feeds connected; verify per-stock coverage",
     "event_risk": "announcement feed connected; semantic risk classification pending",
     "futures_positioning": "not_yet_integrated"
