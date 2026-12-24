@@ -203,6 +203,7 @@ def overlay_target_official_bars(price_frames, stocks, target_date):
         d=pd.concat([d,pd.DataFrame([bar],index=[day])]).sort_index()
         price_frames[code]=d; updated+=1
     return {"target_date":str(target_date),"updated_symbols":updated,
+            "verified_codes":[str(r.code) for r in stocks.itertuples() if str(r.code) in price_frames and str(r.code) not in {f["code"] for f in failures}],
             "failed_count":len(failures),"failures":failures[:40]}
 
 
@@ -217,8 +218,7 @@ def fetch_official_daily_quotes():
         try:
             r=S.get(url,timeout=35); r.raise_for_status(); data=r.json()
             if not isinstance(data,list): raise ValueError("非列表行情")
-            n=0
-            for x in data:
+            n=0            for x in data:
                 code=first(x,ck)
                 if not code: continue
                 vals=[getnum(first(x,k)) for k in (ok,hk,lk,cl,vk)]
@@ -437,8 +437,7 @@ def fetch_extra_data():
 def merge_extra(results,raw):
     maps={k:rowmap(v) for k,v in raw.items() if isinstance(v,list) and k != "twse_inst_history"}
     rev=maps.get("twse_revenue",{})|maps.get("tpex_revenue",{})
-    eps=maps.get("twse_eps",{})|maps.get("tpex_eps",{})
-    inst=maps.get("twse_inst",{})|maps.get("tpex_inst",{})
+    eps=maps.get("twse_eps",{})|maps.get("tpex_eps",{})    inst=maps.get("twse_inst",{})|maps.get("tpex_inst",{})
     margin=maps.get("twse_margin",{})|maps.get("tpex_margin",{})
     news=maps.get("twse_news",{})|maps.get("tpex_news",{})
     history=raw.get("twse_inst_history",[])
@@ -638,6 +637,13 @@ def main():
     target_date = datetime(2026, 12, 23).date()
     official_quote_diag = overlay_target_official_bars(price_frames, stocks, target_date)
     official_quote_count = official_quote_diag["updated_symbols"]
+    verified_codes=set(official_quote_diag.get("verified_codes", []))
+    # Fail closed: no official bar for the exact target date means the stock is excluded.
+    unverified_codes=set(price_frames)-verified_codes
+    for code in unverified_codes:
+        price_frames.pop(code, None)
+    stats["official_verified"]=len(verified_codes)
+    stats["official_unverified_excluded"]=len(unverified_codes)
     results=[]
     name_by_code=dict(zip(stocks["code"],stocks["name"]))
     market_by_code=dict(zip(stocks["code"],stocks["market"]))
