@@ -151,6 +151,61 @@ def download_batch(symbols):
     return found,len(symbols)-len(found)
 
 
+
+def fetch_official_bar_for_stock(code, market, target_date):
+    """Fetch explicitly dated monthly official OHLCV; never infer the trade date."""
+    ymd = target_date.replace(day=1).strftime("%Y%m%d")
+    if market == "twse":
+        url = f"https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY?response=json&date={ymd}&stockNo={code}"
+    elif market == "tpex":
+        url = f"https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock?code={code}&date={ymd}&response=json"
+    else:
+        return None, "unknown market"
+    try:
+        r=S.get(url,timeout=20); r.raise_for_status(); payload=r.json()
+        fields=payload.get("fields",[]); rows=payload.get("data",payload.get("aaData",[]))
+        if rows and isinstance(rows[0],list) and fields:
+            rows=[dict(zip(fields,row)) for row in rows]
+        for row in rows if isinstance(rows,list) else []:
+            raw=first(row,["日期","資料日期","Date","date"])
+            if not raw: continue
+            ds=str(raw).strip().replace("/","")
+            if len(ds)==7 and ds[:3].isdigit(): ds=str(int(ds[:3])+1911)+ds[3:]
+            try: day=pd.to_datetime(ds,format="%Y%m%d").date()
+            except Exception: continue
+            if day != target_date: continue
+            op=getnum(first(row,["開盤價","開盤","Open"]))
+            hi=getnum(first(row,["最高價","最高","High"]))
+            lo=getnum(first(row,["最低價","最低","Low"]))
+            cl=getnum(first(row,["收盤價","收盤","Close"]))
+            vol=getnum(first(row,["成交股數","成交量","Volume"]))
+            if cl is not None and vol is not None:
+                return {"Open":op if op is not None else cl,"High":hi if hi is not None else cl,
+                        "Low":lo if lo is not None else cl,"Close":cl,"Volume":vol},None
+        return None,payload.get("stat","target date row not found")
+    except Exception as e: return None,str(e)
+
+
+def overlay_target_official_bars(price_frames, stocks, target_date):
+    updated,failures=0,[]
+    for r in stocks.itertuples():
+        code=str(r.code); market=str(r.market)
+        bar,err=fetch_official_bar_for_stock(code,market,target_date)
+        if bar is None:
+            failures.append({"code":code,"market":market,"error":err}); continue
+        d=price_frames.get(code,pd.DataFrame()).copy()
+        if d.empty:
+            failures.append({"code":code,"market":market,"error":"no history for indicators"}); continue
+        ix=pd.to_datetime(d.index)
+        if getattr(ix,"tz",None) is not None: ix=ix.tz_localize(None)
+        d.index=ix; day=pd.Timestamp(target_date)
+        d=d[~d.index.normalize().isin([day])]
+        d=pd.concat([d,pd.DataFrame([bar],index=[day])]).sort_index()
+        price_frames[code]=d; updated+=1
+    return {"target_date":str(target_date),"updated_symbols":updated,
+            "failed_count":len(failures),"failures":failures[:40]}
+
+
 def fetch_official_daily_quotes():
     """Latest official daily OHLCV snapshot; used to replace stale Yahoo last bars."""
     specs=[
@@ -579,15 +634,10 @@ def main():
                            "市場":"上市" if sym.endswith(".TW") else "上櫃"})
             results.append(result)
         time.sleep(.25)
-    # Do NOT overlay the undated STOCK_DAY_ALL / TPEx snapshot onto historical bars.
-    # Those feeds may still expose the prior close after the session has ended and
-    # do not carry a reliable per-row trade date. Appending them as "today" corrupts
-    # the date and close (e.g. 8070: 12/23 close 38.50 was overwritten by 12/22 40.20).
-    official_quote_count, official_quote_diag = 0, {
-        "disabled": True,
-        "reason": "Undated snapshot endpoints are not safe for historical OHLCV overlay",
-        "feeds_not_used": ["TWSE STOCK_DAY_ALL", "TPEx daily_close_quotes"]
-    }
+    # Exact historical target: only official rows carrying the requested date are accepted.
+    target_date = datetime(2026, 12, 23).date()
+    official_quote_diag = overlay_target_official_bars(price_frames, stocks, target_date)
+    official_quote_count = official_quote_diag["updated_symbols"]
     results=[]
     name_by_code=dict(zip(stocks["code"],stocks["name"]))
     market_by_code=dict(zip(stocks["code"],stocks["market"]))
@@ -625,7 +675,7 @@ def main():
     tpex_margin=extra_diag.get("tpex_margin",{})
     mk=market['above_ma5']; out['大盤站上5日線']=mk
     out.to_csv(os.path.join(OUT,"rebound_candidates.csv"),index=False,encoding="utf-8-sig")
-    diag={"generated_at_taipei":now,"sources":{"universe":[TWSE,TPEX],"historical_prices":"Yahoo Finance daily history only; undated exchange snapshots disabled to prevent stale close/date overwrite"},
+    diag={"generated_at_taipei":now,"sources":{"universe":[TWSE,TPEX],"historical_prices":"Yahoo Finance lookback plus explicitly dated official TWSE/TPEx monthly OHLCV for 2026-12-23"},
           "statistics":stats,"market_above_ma5":mk,
           "backtest_5d_next_open":{"summary":bt_summary,"trade_log":"output/backtest_trades.csv"},
           "market_index":market,"official_daily_quotes":{"updated_symbols":official_quote_count,"feeds":official_quote_diag},
