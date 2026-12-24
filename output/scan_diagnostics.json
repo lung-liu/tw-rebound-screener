@@ -1,18 +1,18 @@
 {
-  "generated_at_taipei": "2026-12-24T05:20:32+08:00",
+  "generated_at_taipei": "2026-12-24T08:14:41+08:00",
   "sources": {
     "universe": [
       "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
       "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
     ],
-    "historical_prices": "Yahoo Finance daily history only; undated exchange snapshots disabled to prevent stale close/date overwrite"
+    "historical_prices": "Yahoo Finance lookback plus explicitly dated official TWSE/TPEx monthly OHLCV for 2026-12-23"
   },
   "statistics": {
     "universe": 178,
     "downloaded": 178,
     "download_missing": 0,
-    "liquidity_rejected": 26,
-    "condition_rejected": 322,
+    "liquidity_rejected": 30,
+    "condition_rejected": 347,
     "qualified_before_top_n": 178
   },
   "market_above_ma5": false,
@@ -20,66 +20,66 @@
     "summary": {
       "3日": {
         "未套用大盤閘門": {
-          "筆數": 546,
-          "勝率(%)": 41.39,
-          "平均淨報酬(%)": -0.64,
-          "中位數淨報酬(%)": -0.96,
-          "平均最大不利幅度(%)": -3.42
+          "筆數": 560,
+          "勝率(%)": 40.54,
+          "平均淨報酬(%)": -0.72,
+          "中位數淨報酬(%)": -1.02,
+          "平均最大不利幅度(%)": -3.46
         },
         "套用大盤閘門": {
-          "筆數": 253,
-          "勝率(%)": 43.08,
-          "平均淨報酬(%)": -0.29,
-          "中位數淨報酬(%)": -0.6,
-          "平均最大不利幅度(%)": -2.63
+          "筆數": 267,
+          "勝率(%)": 41.2,
+          "平均淨報酬(%)": -0.49,
+          "中位數淨報酬(%)": -0.82,
+          "平均最大不利幅度(%)": -2.74
         }
       },
       "5日": {
         "未套用大盤閘門": {
-          "筆數": 546,
-          "勝率(%)": 44.14,
-          "平均淨報酬(%)": -0.54,
-          "中位數淨報酬(%)": -0.8,
-          "平均最大不利幅度(%)": -4.79
+          "筆數": 560,
+          "勝率(%)": 43.04,
+          "平均淨報酬(%)": -0.65,
+          "中位數淨報酬(%)": -0.98,
+          "平均最大不利幅度(%)": -4.9
         },
         "套用大盤閘門": {
-          "筆數": 253,
-          "勝率(%)": 48.62,
-          "平均淨報酬(%)": -0.08,
-          "中位數淨報酬(%)": -0.15,
-          "平均最大不利幅度(%)": -3.47
+          "筆數": 267,
+          "勝率(%)": 46.07,
+          "平均淨報酬(%)": -0.34,
+          "中位數淨報酬(%)": -0.35,
+          "平均最大不利幅度(%)": -3.76
         }
       },
       "10日": {
         "未套用大盤閘門": {
-          "筆數": 546,
-          "勝率(%)": 46.34,
-          "平均淨報酬(%)": -0.61,
-          "中位數淨報酬(%)": -0.68,
-          "平均最大不利幅度(%)": -7.55
+          "筆數": 560,
+          "勝率(%)": 45.18,
+          "平均淨報酬(%)": -0.73,
+          "中位數淨報酬(%)": -1.13,
+          "平均最大不利幅度(%)": -7.7
         },
         "套用大盤閘門": {
-          "筆數": 253,
-          "勝率(%)": 50.59,
-          "平均淨報酬(%)": -0.03,
-          "中位數淨報酬(%)": 0.36,
-          "平均最大不利幅度(%)": -5.71
+          "筆數": 267,
+          "勝率(%)": 47.94,
+          "平均淨報酬(%)": -0.32,
+          "中位數淨報酬(%)": -0.4,
+          "平均最大不利幅度(%)": -6.12
         }
       },
       "15日": {
         "未套用大盤閘門": {
-          "筆數": 546,
-          "勝率(%)": 47.25,
-          "平均淨報酬(%)": -0.81,
-          "中位數淨報酬(%)": -1.44,
-          "平均最大不利幅度(%)": -10.57
+          "筆數": 560,
+          "勝率(%)": 46.07,
+          "平均淨報酬(%)": -0.93,
+          "中位數淨報酬(%)": -1.94,
+          "平均最大不利幅度(%)": -10.7
         },
         "套用大盤閘門": {
-          "筆數": 253,
-          "勝率(%)": 54.94,
-          "平均淨報酬(%)": -0.02,
-          "中位數淨報酬(%)": 2.08,
-          "平均最大不利幅度(%)": -7.25
+          "筆數": 267,
+          "勝率(%)": 52.06,
+          "平均淨報酬(%)": -0.31,
+          "中位數淨報酬(%)": 0.63,
+          "平均最大不利幅度(%)": -7.7
         }
       },
       "規則": "訊號日收盤、次日開盤進場；停損為訊號日低點與5%風險界線中較接近者；目標+5%；同日同時觸及停損/目標採保守停損先；跳空停損按開盤價；成本0.6%。"
@@ -98,13 +98,102 @@
     "error": null
   },
   "official_daily_quotes": {
-    "updated_symbols": 0,
+    "updated_symbols": 160,
     "feeds": {
-      "disabled": true,
-      "reason": "Undated snapshot endpoints are not safe for historical OHLCV overlay",
-      "feeds_not_used": [
-        "TWSE STOCK_DAY_ALL",
-        "TPEx daily_close_quotes"
+      "target_date": "2026-12-23",
+      "updated_symbols": 160,
+      "failed_count": 18,
+      "failures": [
+        {
+          "code": "6153",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "6166",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "6183",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "6209",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "6226",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "6443",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "6451",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "6456",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "6477",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "6614",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "6743",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "6753",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "7823",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "8070",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "8112",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "8222",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "8422",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        },
+        {
+          "code": "8926",
+          "market": "twse",
+          "error": "Expecting value: line 1 column 1 (char 0)"
+        }
       ]
     }
   },
@@ -117,11 +206,11 @@
       "twse_revenue": 1090,
       "tpex_revenue": 900,
       "twse_eps": 1092,
-      "tpex_eps": 0,
-      "twse_news": 107,
-      "tpex_news": 0,
-      "tpex_inst": 0,
-      "tpex_margin": 0,
+      "tpex_eps": 903,
+      "twse_news": 108,
+      "tpex_news": 50,
+      "tpex_inst": 866,
+      "tpex_margin": 931,
       "twse_inst": 14401,
       "twse_margin": 1321
     },
@@ -168,15 +257,15 @@
           "累計營業收入-前期比較增減(%)": "8.151235860243752",
           "備註": "-"
         },
+        "tables_debug": null,
         "error": null,
-        "url": "https://mopsfin.twse.com.tw/opendata/t187ap05_O.csv",
-        "fallback": "official_csv"
+        "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"
       },
       "twse_eps": {
         "available": true,
         "count": 1092,
         "sample": {
-          "出表日期": "1151223",
+          "出表日期": "1151224",
           "年度": "115",
           "季別": "3",
           "公司代號": "1101",
@@ -194,45 +283,119 @@
         "url": "https://openapi.twse.com.tw/v1/opendata/t187ap14_L"
       },
       "tpex_eps": {
-        "available": false,
-        "count": 0,
-        "error": "403 Client Error: Forbidden for url: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap14_O",
+        "available": true,
+        "count": 903,
+        "sample": {
+          "Date": "1151223",
+          "Year": "115",
+          "季別": "3",
+          "SecuritiesCompanyCode": "1240",
+          "CompanyName": "茂生農經股份有限公司",
+          "產業別": "農業科技",
+          "基本每股盈餘": "3.63",
+          "普通股每股面額": "新台幣                 10.0000元",
+          "營業收入": "2217728.00",
+          "營業利益": "127449.00",
+          "營業外收入及支出": "68666.00",
+          "稅後淨利": "169037.00"
+        },
+        "tables_debug": null,
+        "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap14_O"
       },
       "twse_news": {
         "available": true,
-        "count": 163,
+        "count": 146,
         "sample": {
-          "出表日期": "1151223",
-          "發言日期": "1151222",
-          "發言時間": "62014",
-          "公司代號": "2327",
-          "公司名稱": "國巨*",
-          "主旨 ": "本公司網路資安事件說明",
-          "符合條款": "第26款",
-          "事實發生日": "1151220",
-          "說明": "1.事實發生日:115/12/20\n2.發生緣由:本公司偵測到資安事件\n3.處理過程:本公司部分雲端資料庫系統疑似遭受非法侵入，已於偵測到可疑網路攻擊的\n第一時間啟動資安防禦機制及系統備援作業，並協同外部專業資安技術團隊共同處置，\n目前事件已獲得有效控制，並未發現個資外洩或營運受重大影響之跡象。\n4.預計可能損失或影響:目前評估對公司營運與財務狀況無重大影響。\n5.可能獲得保險理賠之金額:不適用\n6.改善情形及未來因應措施:後續將持續加強資訊安全監控與防護管理機制，以確保資訊\n安全。\n7.其他應敘明事項:無"
+          "出表日期": "1151224",
+          "發言日期": "1151223",
+          "發言時間": "63512",
+          "公司代號": "6177",
+          "公司名稱": "達麗",
+          "主旨 ": "代海外子公司PARK AT SAN TAN LLC公告取得美國亞利桑那州商辦",
+          "符合條款": "第20款",
+          "事實發生日": "1151222",
+          "說明": "1.標的物之名稱及性質（如坐落台中市北區ＸＸ段ＸＸ小段土地）:\r\n美國亞利桑那州商辦\r\n2.事實發生日:115/12/22~115/12/22\r\n3.董事會通過日期: 民國115年12月22日\r\n4.其他核決日期: 不適用\r\n5.交易單位數量（如ＸＸ平方公尺，折合ＸＸ坪）、每單位價格及交易總金額:\r\n交易單位數量：土地6.65Acres、建築物可租賃面積217,123 SF\n交易總金額：USD53,900,000.00\r\n6.交易相對人及其與公司之關係（交易相對人如屬自然人，且非公司之關\r\n係人者，得免揭露其姓名）:\r\n交易相對人：PST OFFICE OWNER, LLC\n與公司關係：非關係人\r\n7.交易相對人為關係人者，並應公告選定關係人為交易對象之原因及前次移轉之\r\n所有人、前次移轉之所有人與公司及交易相對人間相互之關係、前次移轉日期\r\n及移轉金額:\r\n不適用\r\n8.交易標的最近五年內所有權人曾為公司之關係人者，尚應公告關係\r\n人之取得及處分日期、價格及交易當時與公司之關係:\r\n不適用\r\n9.預計處分利益（或損失）（取得資產者不適用）（遞延者應列表說明\r\n認列情形）:\r\n不適用\r\n10.交付或付款條件（含付款期間及金額）、契約限制條款及其他重要約定\r\n事項:\r\n簽約時支付交易金額：USD4,000,000.00\n過戶時支付交易金額：USD49,900,000.00\n契約限制條款及其他重要約定事項：無\r\n11.本次交易之決定方式（如招標、比價或議價）、價格決定之參考依據及\r\n決策單位:\r\n本次交易的決策方式及決策單位：議價及子公司董事會\n價格決定參考依據：本次交易價格係依據市場行情及估價報告綜合考慮進行議價，\n且買賣雙方一致同意基礎上定價。\r\n12.專業估價者事務所或公司名稱及其估價金額:\r\n尚未全部取得完整的鑑價報告\r\n13.專業估價師姓名:\r\n尚未全部取得完整的鑑價報告\r\n14.專業估價師開業證書字號:\r\n尚未全部取得完整的鑑價報告\r\n15.估價報告是否為限定價格、特定價格或特殊價格:否或不適用\r\n16.是否尚未取得估價報告:否或不適用\r\n17.尚未取得估價報告之原因:\r\n不適用\r\n18.估價結果有重大差異時，其差異原因及會計師意見:\r\n不適用\r\n19.會計師事務所名稱:\r\n不適用\r\n20.會計師姓名:\r\n不適用\r\n21.會計師開業證書字號:\r\n不適用\r\n22.經紀人及經紀費用:\r\n不適用\r\n23.取得或處分之具體目的或用途:\r\n獲取長期穩定現金流入\r\n24.本次交易表示異議之董事之意見:\r\n無\r\n25.本次交易為關係人交易:是\r\n26.監察人承認或審計委員會同意日期:\r\n不適用，非關係人交易\r\n27.本次交易係向關係人取得不動產或其使用權資產:否\r\n28.依「公開發行公司取得或處分資產處理準則」第十六條規定\r\n評估之價格:不適用\r\n29.依前項評估之價格較交易價格為低者，依同準則第十七條規\r\n定評估之價格:不適用\r\n30.前已就同一件事件發布重大訊息日期: 不適用\r\n31.其他敘明事項:\r\n交易金額依匯率約33.045計價"
         },
         "tables_debug": null,
         "error": null,
         "url": "https://openapi.twse.com.tw/v1/opendata/t187ap04_L"
       },
       "tpex_news": {
-        "available": false,
-        "count": 0,
-        "error": "403 Client Error: Forbidden for url: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O",
+        "available": true,
+        "count": 69,
+        "sample": {
+          "Date": "1151223",
+          "發言日期": "1151222",
+          "發言時間": "53752",
+          "SecuritiesCompanyCode": "7547",
+          "CompanyName": "碩網",
+          "主旨": "公告本公司115年第4季員工認股權憑證轉換普通股增資基準日",
+          "符合條款": "第11款",
+          "事實發生日": "1151221",
+          "說明": "1.董事會決議日期:115/12/21\n2.增資資金來源:員工認股權憑證執行轉換\n3.是否採總括申報發行新股(是，請併敘明預定發行期間/否):否\n4.全案發行總金額及股數(如屬盈餘或公積轉增資，發行股數則不含配發給員工部分):\n不適用。\n5.採總括申報發行新股案件，本次發行金額及股數:不適用。\n6.採總括申報發行新股案件，本次發行後，剩餘之金額及股數餘額:不適用。\n7.每股面額:新台幣10元整。\n8.發行價格:新台幣10元整。\n9.員工認購股數或配發金額:20,000股\n10.公開銷售股數:不適用。\n11.原股東認購或無償配發比例(請註明暫定每仟股認購或配發股數):不適用。\n12.畸零股及逾期未認購股份之處理方式:不適用。\n13.本次發行新股之權利義務:與已發行普通股相同，並採無實體發行。\n14.本次增資資金用途:本次增資目的為吸引及留住公司所需人才。\n15.現金減資後再行募資之合理性及必要性\n(募資當年度及前一年度有辦理現金減資者適用):不適用。\n16.其他應敘明事項:\n(1)本次員工認股權憑證轉換普通股之增資基準日訂為115年12月21日，\n並依法令規定辦理相關變更登記事宜。\n(2)變更後本公司實收資本額為新台幣339,830,000元，計33,983,000股。"
+        },
+        "tables_debug": null,
+        "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O"
       },
       "tpex_inst": {
-        "available": false,
-        "count": 0,
-        "error": "403 Client Error: Forbidden for url: https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading",
+        "available": true,
+        "count": 866,
+        "sample": {
+          "Date": "1151223",
+          "SecuritiesCompanyCode": "00411A",
+          "CompanyName": "主動統一前沿科技",
+          "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Buy": "136000",
+          " Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Total Sell": "1975700",
+          "Foreign Investors include Mainland Area Investors (Foreign Dealers excluded)-Difference": "-1839700",
+          "Foreign Dealers-Total Buy": "0",
+          "Foreign Dealers-TotalSell": "0",
+          "ForeignDealers-Difference": "0",
+          "ForeignInvestorsIncludeMainlandAreaInvestors-TotalBuy": "136000",
+          "ForeignInvestorsIncludeMainlandAreaInvestors-TotalSell": "1975700",
+          "ForeignInvestorsInclude MainlandAreaInvestors-Difference": "-1839700",
+          "SecuritiesInvestmentTrustCompanies-TotalBuy": "0",
+          "SecuritiesInvestmentTrustCompanies-TotalSell": "0",
+          "SecuritiesInvestmentTrustCompanies-Difference": "0",
+          "Dealers-TotalBuy": "3305000",
+          "Dealers-TotalSell": "2487857",
+          "Dealers-Difference": "817143",
+          "Dealers -TotalSell": "2487857",
+          "TotalDifference": "-1022557"
+        },
+        "tables_debug": null,
+        "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading"
       },
       "tpex_margin": {
-        "available": false,
-        "count": 0,
-        "error": "403 Client Error: Forbidden for url: https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance",
+        "available": true,
+        "count": 931,
+        "sample": {
+          "Date": "1151223",
+          "SecuritiesCompanyCode": "00411A",
+          "CompanyName": "主動統一前沿科技",
+          "MarginPurchaseBalancePreviousDay": "26156",
+          "MarginPurchase": "38",
+          "MarginSales": "29",
+          "CashRedemption": "0",
+          "MarginPurchaseBalance": "26165",
+          "MarginPurchaseBalanceBelongSecuritiesFinanceEnterprise": "99",
+          "MarginPurchaseUtilizationRate": "21.93",
+          "MarginPurchaseQuota": "119269",
+          "ShortSaleBalancePreviousDay": "1",
+          "ShortSale": "0",
+          "ShortConvering": "0",
+          "StockRedemption": "0",
+          "ShortSaleBalance": "1",
+          "ShortSaleBalanceBelongSecuritiesFinanceEnterprise": "0",
+          "ShortSaleUtilizationRate": "0.0",
+          "ShortSaleQuota": "119269",
+          "Offsetting": "0",
+          "Note": ""
+        },
+        "tables_debug": null,
+        "error": null,
         "url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
       },
       "twse_inst": {
@@ -467,8 +630,8 @@
     "price_history": "available",
     "market_index": "available",
     "twse_institutional": "available",
-    "tpex_institutional": "unavailable",
-    "tpex_margin": "unavailable",
+    "tpex_institutional": "available",
+    "tpex_margin": "available",
     "fundamentals": "official revenue/EPS feeds connected; verify per-stock coverage",
     "event_risk": "announcement feed connected; semantic risk classification pending",
     "futures_positioning": "not_yet_integrated"
